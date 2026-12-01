@@ -154,7 +154,12 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         <h1 style="margin: 8px 0 0; font-size: 30px; line-height: 38px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; color: #FFFFFF">{{band.greeting}}</h1>
         <!-- Band cards: one per area (Deliveries, Shop), each with its tab's icon, only when something there needs the student (an item due today; an order waiting on them). Quiet day: greeting only. Counts live on the tab badges. -->
         <sc-for list="{{band.cards}}" as="u" hint-placeholder-count="1">
-        <button type="button" class="row-btn sum-card" onClick="{{u.go}}" aria-label="{{u.aria}}" style="width: 100%; min-height: 64px; margin-top: {{u.mt}}; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border: 0; border-radius: 16px; background: rgba(255, 255, 255, 0.13); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); font: inherit; text-align: left; cursor: pointer">
+        <!-- Swipe left to hide (with Undo). A hidden due-today card comes back the next day. -->
+        <div class="pp-swipe {{u.cls}}" style="position: relative; margin-top: {{u.mt}}">
+        <div class="pp-swipe-act" style="position: absolute; top: 1px; right: 1px; bottom: 1px; width: 120px; display: flex">
+          <button type="button" onClick="{{u.hide}}" tabIndex="-1" style="flex: 1 1 auto; border: 0; border-radius: 16px; background: var(--color-bg-primary-solid); color: #ffffff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.EyeOff" class="size-5" aria-hidden="true"></x-import>Hide</button>
+        </div>
+        <button type="button" class="row-btn sum-card pp-swipe-card" data-ppid="{{u.key}}" onClick="{{u.go}}" aria-label="{{u.aria}}" style="width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border: 0; border-radius: 16px; background: rgba(255, 255, 255, 0.13); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); font: inherit; text-align: left; cursor: pointer">
           <span aria-hidden="true" style="flex: 0 0 auto; width: 40px; height: 40px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.16); color: #FFFFFF"><sc-if value="{{u.del}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Package" class="size-5" aria-hidden="true"></x-import></sc-if><sc-if value="{{u.shop}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.ShoppingBag02" class="size-5" aria-hidden="true"></x-import></sc-if></span>
           <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
             <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: #FFFFFF">{{u.title}}</span>
@@ -162,16 +167,23 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
           </span>
           <span style="display: flex; color: rgba(255, 255, 255, 0.85)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
         </button>
+        </div>
         </sc-for>
       </section>
 
       <!-- Pickup asks to Jordan: one card per ask (specific items at one place) from someone he picks up for; opens Accept / Can't do it. -->
       <sc-for list="{{askIn.cards}}" as="r" hint-placeholder-count="0">
-        <button type="button" class="row-btn" onClick="{{r.open}}" aria-label="{{r.aria}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; border: 0; border-radius: 16px; background: var(--color-bg-primary); box-shadow: 0 0 0 1px var(--color-border-secondary), 0 1px 2px rgba(10, 13, 18, 0.05), 0 6px 16px -6px rgba(10, 13, 18, 0.10); font: inherit; text-align: left; cursor: pointer">
+        <!-- Swipe left to hide (with Undo), like pickup requests; while hidden and unanswered the Account tab shows the dot. -->
+        <div class="pp-swipe {{r.cls}}" style="position: relative; flex: 0 0 auto">
+        <div class="pp-swipe-act" style="position: absolute; top: 1px; right: 1px; bottom: 1px; width: 120px; display: flex">
+          <button type="button" onClick="{{r.hide}}" tabIndex="-1" style="flex: 1 1 auto; border: 0; border-radius: 16px; background: var(--color-bg-primary-solid); color: #ffffff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.EyeOff" class="size-5" aria-hidden="true"></x-import>Hide</button>
+        </div>
+        <button type="button" class="row-btn pp-swipe-card" data-ppid="{{r.key}}" onClick="{{r.open}}" aria-label="{{r.aria}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; border: 0; border-radius: 16px; background: var(--color-bg-primary); box-shadow: 0 0 0 1px var(--color-border-secondary), 0 1px 2px rgba(10, 13, 18, 0.05), 0 6px 16px -6px rgba(10, 13, 18, 0.10); font: inherit; text-align: left; cursor: pointer">
           <x-import component-from-global-scope="UntitledUI.Avatar" size="md" src="{{r.photo}}" initials="{{r.ini}}" alt=""></x-import>
           <span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{r.name}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{r.sub}}</span></span>
           <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
         </button>
+        </div>
       </sc-for>
       <!-- Pickup requests: one card per student; the chevron opens the request sheet. -->
       <sc-for list="{{pp.homeReqs}}" as="r" hint-placeholder-count="0">
@@ -982,7 +994,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         <div style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-tertiary)">Tap an hour to book it</div>
         <!-- Swipe sideways through the mailroom's open hours; about 8 hours show at once. Edge fades hint there's more. -->
         <div style="position: relative; margin: 0 -16px">
-          <div data-hours-scroll class="hscroll" style="overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; padding: 0 16px">
+          <div data-hours-scroll="" class="hscroll" style="overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; padding: 0 16px">
             <div style="width: max-content">
               <div style="display: grid; grid-template-columns: repeat({{bz.nBars}}, 39.5px); gap: 6px; align-items: end; height: 132px; border-bottom: 1px solid var(--color-border-secondary)">
                 <sc-for list="{{bz.bars}}" as="b" hint-placeholder-count="8">
@@ -1981,7 +1993,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         </sc-for>
         <span>Away</span>
         <button type="button" class="uu-btn" data-tip="Jordan is away from today to Tue, Oct 27: packages headed to a locker are held at the window. Tap again to turn Away off." onClick="{{proto.awayGo}}" style="background: none">{{proto.awayLabel}}</button>
-        <span>Sent items</span>
+        <span>From you Sent items</span>
         <button type="button" class="uu-btn" data-tip="From you: 3 example sent items with placeholder statuses, and Send a package at the top of the list. Off shows the empty state." onClick="{{proto.sentGo}}" style="background: none">{{proto.sentLabel}}</button>
         <span>Pickup asks</span>
         <sc-for list="{{proto.asks}}" as="b" hint-placeholder-count="4">
@@ -2095,6 +2107,8 @@ class Component extends DCLogic {
       case 'c13': return set({ stack: [{ v: 'account' }, { v: 'people' }, { v: 'addStudent' }], addEmail: 'mei.lin@northbridge.edu' });
       case 'c14': return set({ stack: [{ v: 'account' }, { v: 'people' }, { v: 'addGuest' }], addEmail: 'maria.lopez@gmail.com', addFirst: 'Maria', addLast: 'Lopez', addRange: { s: '2026-10-20', e: '2026-12-18' } });
       case 'c15': return set({ sheet: 'ppReq', ppSel: 'pf0' });
+      case 'c16': { const a1 = base.items.find((i) => i.id === 'a1');
+        return set({ items: base.items.filter((i) => i.id !== 'a1'), history: [Object.assign({}, a1, { status: 'done', when: 'Today · 1:05 PM', place: 'Window 1', proof: 'Picked up by Sam Chen', by: 'pk2', notes: [] })].concat(base.history), stack: [{ v: 'item', id: 'a1' }] }); }
       case 'e3': return set({ stack: [{ v: 'account' }, { v: 'people' }, { v: 'addStudent' }], addEmail: 'mei.lin@northbrige.edu' }, () => this.ppSendStudent());
       case 'e4': return set({ stack: [{ v: 'account' }, { v: 'people' }, { v: 'addStudent' }], addEmail: 'mei.lin@northbridge.edu', pickers: base.pickers.concat([{ id: 'pk9', name: 'Mei Lin', email: 'mei.lin@northbridge.edu', kind: 'student', status: 'pending', until: '' }]) }, () => this.ppSendStudent());
     }
@@ -2151,7 +2165,7 @@ class Component extends DCLogic {
   }
   fresh(data, near) {
     return {
-      tab: 'home', stack: [], sheet: null, away: null, dateFor: null, hoursState: 'open', skip: {}, selWarn: false, arrSkip: {}, arrWarn: false, arrStep: 'items', arrWho: {}, others: this.seedOthers(data), asksOut: [], asksIn: data === 'full' ? [{ id: 'ai1', from: 'pf1', spot: 'hollis', ids: ['o1'], status: 'new' }] : [], askCtx: null, askPick: null, askInSel: null, noOrder: true, sumHide: null, sumLeaving: null,
+      tab: 'home', stack: [], sheet: null, sentOn: null, away: null, dateFor: null, hoursState: 'open', skip: {}, selWarn: false, arrSkip: {}, arrWarn: false, arrStep: 'items', arrWho: {}, others: this.seedOthers(data), asksOut: [], asksIn: data === 'full' ? [{ id: 'ai1', from: 'pf1', spot: 'hollis', ids: ['o1'], status: 'new' }] : [], askCtx: null, askPick: null, askInSel: null, noOrder: true, sumHide: null, sumLeaving: null,
       dist: 1.2, locOff: false, data: data, items: this.seedItems(data, false), combined: false, history: this.seedHistory(),
       q: null, done: null, booking: null, busyDay: 'thu', busyHour: null, remind: true,
       filter: 'all', iSeg: 'for', iq: '', iF: { st: [], d0: null, d1: null }, iStep: 'main', iDraft: null, selIds: [], selAct: null, selPlace: null, iMonth: 10, repWhy: null, repText: '', notif: { push: true, sms: true, email: false }, toast: null, protoOpen: false, nextTicket: 118, arrived: null,
@@ -2891,7 +2905,8 @@ class Component extends DCLogic {
       { to: 'Alex Rivera', badge: 'Shipped', color: 'gray', where: 'Sent Oct 16 from Hollis Hall', trk: 'USPS · 9400 ••• 7710' },
       { to: 'Amazon return', badge: 'Delivered', color: 'success', where: 'Delivered Oct 12', trk: 'UPS · 1Z7R ••• 3381' }];
     const fromIs = (st.iSeg || 'for') === 'from';
-    out.fromList = fromIs && !!st.sentOn; out.fromEmpty = fromIs && !st.sentOn; out.sentN = SENT.length;
+    const sentShown = st.sentOn !== undefined && st.sentOn !== null ? st.sentOn : st.data !== 'new'; // on by default; a new student has none
+    out.fromList = fromIs && sentShown; out.fromEmpty = fromIs && !sentShown; out.sentN = SENT.length;
     out.sent = SENT.map((x) => Object.assign({}, x, { hasTrk: !!x.trk, aria: 'To ' + x.to + ', ' + x.badge }));
     out.sentOpen = () => this.showToast('Sent items aren’t part of this prototype yet', 'neutral');
     out.sendMock = true; out.sendRow = false; // Send a package lives on From you only (the ⋮ sheet is item actions).
@@ -3481,9 +3496,10 @@ class Component extends DCLogic {
         const due = items.filter((i) => (i.status === 'ready' && i.perishable) || (i.status === 'locker' && i.dueToday));
         // One card per item due today, each with its own reason and tap.
         due.forEach((i) => { const sub = i.status === 'locker' ? 'Locker code expires today' : 'Pick it up today · Perishable';
-          out.push({ del: true, shop: false, title: i.from, sub, go: openItem(i.id), aria: 'Deliveries. ' + i.from + '. ' + sub }); });
-        if (!st.noOrder) out.push({ del: false, shop: true, title: 'Booklet is waiting on you', sub: 'Approve the proof so we can print it', go: () => this.showToast('Not part of this prototype', 'neutral'), aria: 'Orders. Booklet is waiting on you' });
-        return out.map((c, ix) => Object.assign(c, { mt: ix ? '8px' : '12px' })); })(),
+          out.push({ key: 'due-' + i.id, del: true, shop: false, title: i.from, sub, go: openItem(i.id), aria: 'Deliveries. ' + i.from + '. ' + sub }); });
+        if (!st.noOrder) out.push({ key: 'ord', del: false, shop: true, title: 'Booklet is waiting on you', sub: 'Approve the proof so we can print it', go: () => this.showToast('Not part of this prototype', 'neutral'), aria: 'Orders. Booklet is waiting on you' });
+        const H = st.sumHide || {};
+        return out.filter((c) => !H[c.key]).map((c, ix) => Object.assign(c, { mt: ix ? '8px' : '12px', cls: st.sumLeaving === c.key ? 'pp-leave' : '', hide: () => this.sumHide(c.key, true) })); })(),
       emptyTitle: procAll ? 'Nothing ready yet' : 'Nothing to pick up', emptyText: procAll ? "We'll let you know when something's ready to pick up." : 'New packages show up here as soon as a mailroom receives them.'
     };
     const chrome = f.home ? { fg: '#FFFFFF', bg: 'transparent' } : { fg: '#000000', bg: 'var(--color-bg-primary)' };
@@ -3565,7 +3581,7 @@ class Component extends DCLogic {
       pastRows: ppPast.map((x, i) => ({ name: x.name, ini: ppIni(x.name), photo: x.photo || '', rule: i ? RULE : 'transparent', open: ppOpen(x),
         sub: x.how === 'declined' ? 'Declined your request · ' + x.on.replace(/^\w+, /, '') : (x.dir === 'mine' ? 'Picked up for you' : 'You picked up for them') + ' · ' + ({ removed: 'Removed', ended: 'Ended', stopped: 'Stopped' })[x.how] + ' ' + x.on.replace(/^\w+, /, '') })),
       homeReqs: ppReqs.filter((x) => !x.hidden).map((x) => ({ pid: x.id, sub: 'Wants you as a pickup person', hide: () => this.ppHide(x.id), hideAria: 'Hide ' + x.name + '\u2019s request from Home', name: x.name, ini: ppIni(x.name), photo: x.photo || '', cls: st.ppLeaving === x.id ? 'pp-leave' : '', open: ppOpen(x), aria: 'Pickup request from ' + x.name })),
-      acctSub: pickers.length ? pickers.map((x) => x.name).join(', ') : 'No one yet', hasReq: ppReqs.length > 0, hidDot: ppReqs.some((x) => x.hidden), reqBadge: plural(ppReqs.length, 'request'),
+      acctSub: pickers.length ? pickers.map((x) => x.name).join(', ') : 'No one yet', hasReq: ppReqs.length > 0, hidDot: ppReqs.some((x) => x.hidden) || (st.asksIn || []).some((a) => a.status === 'new' && (st.sumHide || {})['ask-' + a.id]), reqBadge: plural(ppReqs.length, 'request'),
       openPage: () => this.push('people'),
       openAdd: () => this.setState({ sheet: 'ppAdd', askCtx: null, askPick: null, protoOpen: false }),
       pickStudent: ppStart('addStudent'), pickGuest: ppStart('addGuest'),
@@ -3725,7 +3741,8 @@ class Component extends DCLogic {
       ['c12', '13 · Get a locker item', "Item details for Mom's box with locker 14B and its code"],
       ['c13', '14 · Add a student', 'Add a student with mei.lin@northbridge.edu typed: the match shows, ready to send'],
       ['c14', '15 · Add someone else', 'Add someone else with maria.lopez@gmail.com and Maria Lopez typed, starting now until Fri, Dec 18'],
-      ['c15', '16 · Answer a pickup request', 'Home with Grace Kim’s request card and its sheet open']
+      ['c15', '16 · Answer a pickup request', 'Home with Grace Kim’s request card and its sheet open'],
+      ['c16', '17 · Picked up for you', 'Item details for Amazon, which Sam Chen picked up for Jordan today (Jordan had asked him)']
     ];
     const ERRORS = [
       ['e1', '1 · Keep one item selected', 'Hollis Hall page with one item left checked, after trying to uncheck it'],
@@ -3748,7 +3765,7 @@ class Component extends DCLogic {
         { label: 'Permission ended', tip: 'The end date passes for the first permission that has one (either list)', off: !(st.pickers || []).concat(st.pickFor || []).some((x) => x.until && x.status !== 'request'), go: () => { const a = (st.pickers || []).find((x) => x.until && x.status !== 'pending'); const b = (st.pickFor || []).find((x) => x.until && x.status !== 'request'); if (a) { this.setState({ protoOpen: false, pickers: st.pickers.filter((x) => x !== a) }); this.showToast(a.name.split(' ')[0] + ' can no longer pick up for you. The end date passed.', 'neutral'); } else if (b) { this.setState({ protoOpen: false, pickFor: st.pickFor.filter((x) => x !== b) }); this.showToast('You can no longer pick up for ' + b.name.split(' ')[0] + '. The end date passed.', 'neutral'); } } }
       ],
       awayLabel: this.awayOn() ? 'Turn Away off' : 'Set Away now', awayGo: () => this.setState({ protoOpen: false, away: this.awayOn() ? null : { s: this.ppToday(), e: '2026-10-27' } }),
-      sentLabel: st.sentOn ? 'Hide sent items' : 'Show sent items', sentGo: () => this.setState({ protoOpen: false, sentOn: !st.sentOn }),
+      ...(() => { const on = st.sentOn !== undefined && st.sentOn !== null ? st.sentOn : st.data !== 'new'; return { sentLabel: on ? 'Hide sent items' : 'Show sent items', sentGo: () => this.setState({ protoOpen: false, sentOn: !on }) }; })(),
       asks: (() => { const out = (st.asksOut || [])[0], name = out ? ((st.pickers || []).find((x) => x.id === out.pid) || {}).name || 'They' : 'They', first = name.split(' ')[0];
         const set = (status) => () => this.setState({ protoOpen: false, asksOut: (st.asksOut || []).map((a, ix) => (ix ? a : Object.assign({}, a, { status }))), skip: status === 'declined' ? (() => { const k = Object.assign({}, st.skip); out.ids.forEach((id) => { delete k[id]; }); return k; })() : st.skip });
         return [
@@ -3786,7 +3803,7 @@ class Component extends DCLogic {
         };
       }),
       perm: [['always', 'Location: Always', 'Arrival alerts work with the app closed'], ['using', 'Location: While using app', 'Arrival alerts only while the app is open']].map(([k, l, t]) => ({ label: l, tip: t, on: st.perm === k, go: () => this.setState({ perm: k, protoOpen: false }) })),
-      data: DATA.map(([k, l, t]) => ({ label: l, tip: t, on: st.data === k, go: () => this.setState({ data: k, items: this.seedItems(k, !!st.combined), history: k === 'new' ? [] : this.seedHistory(), others: this.seedOthers(k), asksOut: [], asksIn: k === 'full' ? [{ id: 'ai1', from: 'pf1', spot: 'hollis', ids: ['o1'], status: 'new' }] : [], noOrder: k === 'new' ? true : st.noOrder, pickFor: k === 'new' ? (st.pickFor || []).filter((x) => x.status !== 'request') : st.data === 'new' ? this.fresh(k).pickFor : st.pickFor, sumHide: null, iq: '', iF: { st: [], d0: null, d1: null }, q: null, done: null, heading: null, stack: [], sheet: null, skip: {}, editBk: false, protoOpen: false }) })),
+      data: DATA.map(([k, l, t]) => ({ label: l, tip: t, on: st.data === k, go: () => this.setState({ sentOn: null, data: k, items: this.seedItems(k, !!st.combined), history: k === 'new' ? [] : this.seedHistory(), others: this.seedOthers(k), asksOut: [], asksIn: k === 'full' ? [{ id: 'ai1', from: 'pf1', spot: 'hollis', ids: ['o1'], status: 'new' }] : [], noOrder: k === 'new' ? true : st.noOrder, pickFor: k === 'new' ? (st.pickFor || []).filter((x) => x.status !== 'request') : st.data === 'new' ? this.fresh(k).pickFor : st.pickFor, sumHide: null, iq: '', iF: { st: [], d0: null, d1: null }, q: null, done: null, heading: null, stack: [], sheet: null, skip: {}, editBk: false, protoOpen: false }) })),
       shop: [{ label: 'School offers Shop', tip: 'On: Shop tab in the tab bar, and the booklet order on Home (Orders card waiting on you at the top + Booklet proof card). Off (default): 3 tabs, no shopping.', on: !st.noOrder, go: () => { const h = Object.assign({}, st.sumHide || {}); delete h.ord; this.setState({ noOrder: !st.noOrder, sumHide: h, protoOpen: false }); } }],
       book: BOOK.map(([k, l, t]) => ({ label: l, tip: t, on: bookKey === k, go: () => { const ids = items.filter((i) => i.spot === 'hollis' && i.status === 'ready').map((i) => i.id); this.setState({ protoOpen: false, editBk: false, skip: {}, booking: k === 'none' ? null : k === 'later' ? { spot: 'hollis', day: 'thu', hour: 6, remind: true, now: false, ids } : { spot: 'hollis', day: 'tue', hour: 2, remind: true, now: true, ids } }); } })),
       names: [['short', 'Jordan Ellis', 'A typical first name'], ['long', 'Christopher Montgomery-Alvarez', 'A long first name: the Home greeting wraps onto two balanced lines']].map(([k, l, t]) => ({ label: l, tip: t, on: (st.nameLen || 'short') === k, go: () => this.setState({ nameLen: k, protoOpen: false }) })),
@@ -3805,8 +3822,8 @@ class Component extends DCLogic {
     const aInSel = (st.asksIn || []).find((a) => a.id === st.askInSel && a.status === 'new');
     const pfOf = (id) => (st.pickFor || []).find((x) => x.id === id) || { name: '' };
     const askIn = {
-      cards: (st.asksIn || []).filter((a) => a.status === 'new').map((a) => { const pf = pfOf(a.from), n = a.ids.length;
-        return { name: pf.name, photo: pf.photo || '', ini: (pf.name || '').split(' ').map((w) => w[0]).join('').slice(0, 2), sub: 'Asked you to pick up ' + n + ' item' + (n === 1 ? '' : 's'),
+      cards: (st.asksIn || []).filter((a) => a.status === 'new' && !(st.sumHide || {})['ask-' + a.id]).map((a) => { const pf = pfOf(a.from), n = a.ids.length;
+        return { key: 'ask-' + a.id, cls: st.sumLeaving === 'ask-' + a.id ? 'pp-leave' : '', hide: () => this.sumHide('ask-' + a.id, true), name: pf.name, photo: pf.photo || '', ini: (pf.name || '').split(' ').map((w) => w[0]).join('').slice(0, 2), sub: 'Asked you to pick up ' + n + ' item' + (n === 1 ? '' : 's'),
           aria: pf.name + ' asked you to pick up ' + n + ' item' + (n === 1 ? '' : 's'), open: () => this.setState({ sheet: 'askIn', askInSel: a.id }) }; }),
       sheet: st.sheet === 'askIn' && !!aInSel
     };
