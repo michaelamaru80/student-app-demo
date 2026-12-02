@@ -199,6 +199,31 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         </button>
         </div>
       </sc-for>
+      <!-- Shipping drop-off: one card per package, under the asks and requests, styled like a place card. No bar (a bar reads as distance, like On your way); the fact line turns warning under 4 h. Near Hollis Hall: You’re here · show the code. -->
+      <sc-for list="{{shipCards}}" as="sc" hint-placeholder-count="0">
+        <div class="{{sc.landCls}}" style="flex: 0 0 auto; border-radius: 16px; background: var(--color-bg-primary); box-shadow: {{sc.shadow}}; overflow: hidden">
+          <button type="button" class="row-btn" onClick="{{sc.go}}" aria-label="{{sc.aria}}" style="width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
+            <span style="display: flex; align-items: center; gap: 12px; width: 100%">
+              <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.Send01}}" color="brand" theme="light" size="md"></x-import>
+              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+                <sc-if value="{{sc.here}}" hint-placeholder-val="{{false}}"><span style="display: flex; align-items: center; gap: 6px"><span class="live-dot" aria-hidden="true" style="width: 8px; height: 8px; border-radius: 9999px; background: var(--color-fg-success-secondary)"></span><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary)">{{sc.eyebrow}}</span></span></sc-if>
+                <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{sc.name}}</span>
+                <span style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sc.sub}}</span>
+              </span>
+              <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
+            </span>
+            <span style="display: flex; flex-direction: column; gap: 8px; width: 100%">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-brand-secondary)">{{sc.big}}</span>
+              
+              <span style="display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--color-border-secondary)">
+                <span style="display: flex; margin-right: -2px; color: var(--color-fg-quaternary)"><sc-if value="{{sc.waiting}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-4" aria-hidden="true"></x-import></sc-if><sc-if value="{{sc.atCounter}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.Lock01" class="size-4" aria-hidden="true"></x-import></sc-if></span>
+                <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: {{sc.factFg}}">{{sc.fact}}</span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sc.factSub}}</span>
+              </span>
+            </span>
+          </button>
+          <sc-if value="{{sc.here}}" hint-placeholder-val="{{false}}"><div class="fullw" style="padding: 0 16px 16px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{sc.go}}">Show code</x-import></div></sc-if>
+        </div>
+      </sc-for>
 
       <sc-if value="{{qb.show}}" hint-placeholder-val="{{false}}">
         <button type="button" class="row-btn" onClick="{{goPickup}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; border-radius: 12px; background: var(--color-bg-brand-primary); box-shadow: 0 0 0 1px var(--color-border-brand); font: inherit; text-align: left; cursor: pointer">
@@ -365,6 +390,8 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
     </sc-if>
     <main class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 4px 16px 24px">
       <sc-if value="{{mi.isFor}}" hint-placeholder-val="{{true}}">
+        <!-- Ship a package is a Deliveries action: same full-width secondary button at the top of For you and From you (and in ⋮). -->
+        <sc-if value="{{mi.sendFor}}" hint-placeholder-val="{{true}}"><div class="fullw" style="width: 100%; flex-shrink: 0; margin-top: 12px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" icon-leading="{{ic.Send01}}" on-press="{{mi.sendGo}}">Ship a package</x-import></div></sc-if>
         <sc-if value="{{mi.filtered}}" hint-placeholder-val="{{false}}"><div style="flex-shrink: 0; padding: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{mi.summary}}</div></sc-if>
         <sc-for list="{{mi.groups}}" as="g" hint-placeholder-count="2">
           <div style="flex-shrink: 0; padding: 16px 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-tertiary)">{{g.label}}</div>
@@ -406,13 +433,13 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
           </div>
         </sc-if>
       </sc-if>
-      <!-- From you: sent items (placeholder statuses until outgoing is designed), or the empty state. -->
+      <!-- From you: shipping requests (newest first), or the empty state. -->
       <sc-if value="{{mi.fromList}}" hint-placeholder-val="{{false}}">
-        <div class="fullw" style="width: 100%; flex-shrink: 0; margin-top: 12px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" icon-leading="{{ic.Send01}}" on-press="{{mi.sendGo}}">Send a package</x-import></div>
-        <div style="flex-shrink: 0; padding: 16px 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-tertiary)">Sent · {{mi.sentN}}</div>
+        <sc-if value="{{mi.sendList}}" hint-placeholder-val="{{true}}"><div class="fullw" style="width: 100%; flex-shrink: 0; margin-top: 12px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" icon-leading="{{ic.Send01}}" on-press="{{mi.sendGo}}">Ship a package</x-import></div></sc-if>
+        <div style="flex-shrink: 0; padding: 16px 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-tertiary)">Shipping requests · {{mi.sentN}}</div>
         <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 12px">
         <sc-for list="{{mi.sent}}" as="r" hint-placeholder-count="3">
-          <button type="button" class="row-btn" onClick="{{mi.sentOpen}}" aria-label="{{r.aria}}" style="display: flex; align-items: flex-start; gap: 12px; width: 100%; box-sizing: border-box; padding: 16px; border: 0; border-radius: 12px; background: var(--color-bg-primary); box-shadow: 0 0 0 1px var(--color-border-secondary); font: inherit; text-align: left; cursor: pointer; flex-shrink: 0">
+          <button type="button" class="row-btn" onClick="{{r.open}}" aria-label="{{r.aria}}" style="display: flex; align-items: flex-start; gap: 12px; width: 100%; box-sizing: border-box; padding: 16px; border: 0; border-radius: 12px; background: var(--color-bg-primary); box-shadow: 0 0 0 1px var(--color-border-secondary); font: inherit; text-align: left; cursor: pointer; flex-shrink: 0">
             <x-import component-from-global-scope="UntitledMobile.ItemTile" icon="{{ic.Send01}}"></x-import>
             <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
               <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.to}}</span>
@@ -428,11 +455,11 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
       <sc-if value="{{mi.fromEmpty}}" hint-placeholder-val="{{false}}">
         <div style="display: flex; flex-direction: column; align-items: center; text-align: center; padding: 56px 16px 0; gap: 4px">
           <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 9999px; background: var(--color-bg-secondary); color: var(--color-fg-quaternary); display: flex; align-items: center; justify-content: center; margin-bottom: 12px"><x-import component-from-global-scope="UntitledUI.Icons.Send01" class="size-6"></x-import></span>
-          <div style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">Nothing sent yet</div>
-          <div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Items you send through the mailroom will show up here.</div>
-          <!-- Send a package: primary in the empty state; a full-width secondary button at the top of the list once there are sent items. Flow not designed yet (placeholder toast). -->
+          <div style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">Nothing shipped yet</div>
+          <div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Packages you ship through the mailroom show up here.</div>
+          <!-- Ship a package: primary in the empty state; a full-width secondary button at the top of the list once there are sent items. Flow not designed yet (placeholder toast). -->
           <sc-if value="{{mi.sendMock}}" hint-placeholder-val="{{false}}">
-            <div class="fullw" style="width: 100%; margin-top: 20px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" icon-leading="{{ic.Send01}}" on-press="{{mi.sendGo}}">Send a package</x-import></div>
+            <div class="fullw" style="width: 100%; margin-top: 20px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" icon-leading="{{ic.Send01}}" on-press="{{mi.sendGo}}">Ship a package</x-import></div>
           </sc-if>
         </div>
       </sc-if>
@@ -846,6 +873,49 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
   </sc-if>
 
   <!-- ============ ITEM DETAIL ============ -->
+  <!-- ============ Shipping request card (one, or several to swipe through at the counter) ============ -->
+  <sc-if value="{{f.req}}" hint-placeholder-val="{{false}}">
+    <main class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 8px 16px 24px">
+      <!-- Same header as Item details: tile, who it's going to, the place. -->
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px">
+        <span aria-hidden="true" style="flex: 0 0 48px; width: 48px; height: 48px; border-radius: 12px; background: var(--color-bg-secondary); box-shadow: inset 0 0 0 1px var(--color-border-secondary); display: flex; align-items: center; justify-content: center; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Send01" class="size-6" aria-hidden="true"></x-import></span>
+        <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+          <span style="min-width: 0; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--color-text-primary)">{{rq.toName}}</span>
+          <button type="button" class="row-btn" onClick="{{rq.openPlace}}" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; margin: -12px 0 -12px -4px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 16px; line-height: 24px; color: var(--color-text-secondary); cursor: pointer"><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.MarkerPin01" class="size-4" aria-hidden="true"></x-import></span>Hollis Hall<span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-4" aria-hidden="true"></x-import></span></button>
+        </div>
+      </div>
+      <div data-req-carousel="" onScroll="{{rq.onScroll}}" class="hscroll" style="display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 8px 16px; scroll-padding: 0 16px; scrollbar-width: none">
+        <sc-for list="{{rq.cards}}" as="c" hint-placeholder-count="1">
+          <div style="flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: center; padding: 20px; border-radius: 16px; background: var(--color-bg-primary); box-shadow: 0 0 0 1px var(--color-border-secondary), 0 1px 2px rgba(10,13,18,.05); display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-tertiary)">{{c.head}}</span><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="{{c.color}}" size="sm">{{c.badge}}</x-import></div>
+            <sc-if value="{{c.hasQr}}" hint-placeholder-val="{{true}}">
+              <div style="display: flex; flex-direction: column; align-items: center; text-align: center">
+                <div style="margin-top: 8px; padding: 12px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px var(--color-border-secondary); opacity: {{c.qrOp}}"><img src="{{c.qr}}" alt="QR code for {{c.code}}" width="216" height="216" style="display: block; image-rendering: pixelated"></div>
+                <div style="margin-top: 16px; font-size: 30px; line-height: 38px; font-weight: 600; letter-spacing: 1px; color: var(--color-text-primary); font-variant-numeric: tabular-nums">{{c.code}}</div>
+                <sc-if value="{{c.isWait}}" hint-placeholder-val="{{true}}"><div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Show this at the counter, or tell staff the code.</div></sc-if>
+                <sc-if value="{{c.isCounter}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 6px; align-items: center; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)"><x-import component-from-global-scope="UntitledUI.Icons.Lock01" class="size-4" aria-hidden="true"></x-import>Staff are working on it at the window. It can’t be changed now.</div></sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{!c.hasQr}}" hint-placeholder-val="{{false}}">
+              <div style="font-size: 20px; line-height: 30px; font-weight: 600; color: var(--color-text-primary)">{{c.title}}</div>
+              <div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{c.text}}</div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{rq.multi}}" hint-placeholder-val="{{false}}"><div aria-hidden="true" style="display: flex; justify-content: center; gap: 6px; margin-top: 4px"><sc-for list="{{rq.dots}}" as="d" hint-placeholder-count="2"><span style="width: 8px; height: 8px; border-radius: 9999px; background: {{d.bg}}"></span></sc-for></div></sc-if>
+      <div style="margin: 12px -16px 0">
+        <sc-for list="{{rq.facts}}" as="d" hint-placeholder-count="4">
+          <div style="display: flex; align-items: baseline; gap: 12px; min-height: 48px; box-sizing: border-box; padding: 12px 16px; border-top: 1px solid {{d.rule}}"><span style="flex: 0 0 112px; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{d.k}}</span><span style="flex: 1 1 auto; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">{{d.v}}<sc-if value="{{d.hasWarn}}" hint-placeholder-val="{{false}}"> · <span style="color: var(--color-yellow-700)">{{d.warn}}</span></sc-if></span></div>
+        </sc-for>
+      </div>
+      <!-- Waiting: Cancel request lives in the nav ⋮ (Request actions sheet → confirm); Add another package / Edit request sit in the pinned footer. No primary: the QR is the focal point. -->
+    </main>
+    <sc-if value="{{rq.isWait}}" hint-placeholder-val="{{false}}"><div style="flex: 0 0 auto; padding: 12px 16px 34px; border-top: 1px solid var(--color-border-secondary)"><div style="display: flex; flex-direction: column; gap: 8px"><div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" icon-leading="{{ic.Send01}}" on-press="{{rq.anotherGo}}">Ship another package</x-import></div></div></div></sc-if>
+    <sc-if value="{{rq.isPrinted}}" hint-placeholder-val="{{false}}"><div style="flex: 0 0 auto; padding: 12px 16px 34px; border-top: 1px solid var(--color-border-secondary)"><div style="display: flex; flex-direction: column; gap: 8px"><div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" on-press="{{rq.trackGo}}">{{rq.track}}</x-import></div><div style="display: flex; justify-content: center"><x-import component-from-global-scope="UntitledUI.Button" color="tertiary" size="lg" on-press="{{rq.receiptGo}}">View receipt</x-import></div></div></div></sc-if>
+    <sc-if value="{{rq.isEnded}}" hint-placeholder-val="{{false}}"><div style="flex: 0 0 auto; padding: 12px 16px 34px; border-top: 1px solid var(--color-border-secondary)"><div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{rq.againGo}}">Start again with the same details</x-import></div></div></sc-if>
+  </sc-if>
+
   <sc-if value="{{f.item}}" hint-placeholder-val="{{false}}">
     <main class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 34px">
       <!-- Item details summary: status, what to know, latest activity, details. Full activity and notes open in sheets. -->
@@ -854,7 +924,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         <div style="display: flex; align-items: center; gap: 12px">
           <span aria-hidden="true" style="flex: 0 0 48px; width: 48px; height: 48px; border-radius: 12px; background: var(--color-bg-secondary); box-shadow: inset 0 0 0 1px var(--color-border-secondary); display: flex; align-items: center; justify-content: center; color: var(--color-fg-quaternary)">
             <sc-if value="{{it.isLocker}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.LayoutGrid02" class="size-6" aria-hidden="true"></x-import></sc-if>
-            <sc-if value="{{it.notLocker}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Package" class="size-6" aria-hidden="true"></x-import></sc-if>
+            <sc-if value="{{it.notLocker}}" hint-placeholder-val="{{true}}"><sc-if value="{{it.isSent}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.Send01" class="size-6" aria-hidden="true"></x-import></sc-if><sc-if value="{{it.notSent}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Package" class="size-6" aria-hidden="true"></x-import></sc-if></sc-if>
           </span>
           <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
             <!-- No status badge here: Activity (current step), the perishable banner and the locker code block carry status. My Items keeps badges. -->
@@ -877,6 +947,13 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         <div style="display: flex; gap: 8px; padding: 12px; border-radius: 8px; background: var(--color-bg-warning-primary); box-shadow: 0 0 0 1px var(--color-utility-yellow-200)">
           <span style="display: flex; flex: 0 0 auto; color: var(--color-yellow-700)"><x-import component-from-global-scope="UntitledUI.Icons.AlertTriangle" class="size-5" aria-hidden="true"></x-import></span>
           <span style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary)">Perishable. Kept cold at the mailroom. Pick it up today.</span>
+        </div>
+      </sc-if>
+      <!-- Shipping request after the counter: one status line in the alert slot (green on its way; gray expired / canceled). -->
+      <sc-if value="{{it.hasShip}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; gap: 8px; padding: 12px; border-radius: 8px; background: {{it.shipBg}}; box-shadow: 0 0 0 1px {{it.shipRing}}">
+          <span style="display: flex; flex: 0 0 auto; color: {{it.shipFg}}"><sc-if value="{{it.shipOk}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Truck01" class="size-5" aria-hidden="true"></x-import></sc-if><sc-if value="{{it.shipInfo}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.InfoCircle" class="size-5" aria-hidden="true"></x-import></sc-if></span>
+          <span style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary)">{{it.shipText}}</span>
         </div>
       </sc-if>
 
@@ -1159,6 +1236,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         <button type="button" class="row-btn" onClick="{{ac.soon}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; border: 0; border-top: 1px solid transparent; background: none; font: inherit; text-align: left; cursor: pointer"><span style="flex: 0 0 auto; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Phone" class="size-5" aria-hidden="true"></x-import></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">Contact the mailroom</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{ac.contactSub}}</span></span><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span></button>
         <button type="button" class="row-btn" onClick="{{ac.soon}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; border: 0; border-top: 1px solid var(--color-border-secondary); background: none; font: inherit; text-align: left; cursor: pointer"><span style="flex: 0 0 auto; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.HelpCircle" class="size-5" aria-hidden="true"></x-import></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">FAQ</span></span><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span></button>
         <button type="button" class="row-btn" onClick="{{ac.soon}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; border: 0; border-top: 1px solid var(--color-border-secondary); background: none; font: inherit; text-align: left; cursor: pointer"><span style="flex: 0 0 auto; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Flag01" class="size-5" aria-hidden="true"></x-import></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">Report a problem</span></span><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span></button>
+        <button type="button" class="row-btn" onClick="{{ac.soon}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; border: 0; border-top: 1px solid var(--color-border-secondary); background: none; font: inherit; text-align: left; cursor: pointer"><span style="flex: 0 0 auto; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Lightbulb02" class="size-5" aria-hidden="true"></x-import></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">Submit an idea</span></span><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span></button>
       </div>
       <div style="margin-top: 24px; padding: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-tertiary)">About</div>
       <div style="margin: 0 -16px">
@@ -1191,6 +1269,105 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         </button>
       </sc-for>
     </nav>
+  </sc-if>
+
+
+  <!-- ============ Shipping request: full-screen task (4 steps). Own header, progress, sticky Continue. ============ -->
+  <sc-if value="{{sf.show}}" hint-placeholder-val="{{false}}">
+  <div role="dialog" aria-label="Ship a package" style="position: absolute; inset: 0; z-index: 45; display: flex; flex-direction: column; background: var(--color-bg-primary)">
+    <div style="flex: 0 0 47px"></div>
+    <div style="flex: 0 0 44px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 0 4px">
+      <span style="display: flex; justify-content: center"><sc-if value="{{sf.backShow}}" hint-placeholder-val="{{false}}"><button type="button" class="nav-btn" aria-label="Back" onClick="{{sf.back}}" style="width: 44px; height: 44px; border: 0; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.ChevronLeft" class="size-6" aria-hidden="true"></x-import></button></sc-if></span>
+      <span style="text-align: center; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{sf.title}}</span>
+      <button type="button" class="nav-btn" aria-label="Close" onClick="{{sf.close}}" style="width: 44px; height: 44px; border: 0; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary); cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.XClose" class="size-6" aria-hidden="true"></x-import></button>
+    </div>
+    <sc-if value="{{sf.isEdit}}" hint-placeholder-val="{{false}}"><div style="flex: 0 0 auto; border-bottom: 1px solid var(--color-border-secondary)"></div></sc-if>
+    <sc-if value="{{sf.notEdit}}" hint-placeholder-val="{{true}}">
+    <div style="flex: 0 0 auto; padding: 4px 16px 12px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--color-border-secondary)">
+      <div style="display: flex; justify-content: space-between; font-size: 14px; line-height: 20px"><span style="font-weight: 600; color: var(--color-text-primary)">{{sf.stepName}}</span><span style="color: var(--color-text-tertiary)">{{sf.stepN}}</span></div>
+      <x-import component-from-global-scope="UntitledUI.ProgressBar" value="{{sf.pct}}" max="{{100}}" aria-label="{{sf.stepN}}" style="width: 100%"></x-import>
+    </div>
+    </sc-if>
+    <main class="scroll ship-scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 16px 16px 24px">
+      <sc-if value="{{sf.s1}}" hint-placeholder-val="{{true}}"><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-tertiary); margin-top: 8px">Shipper</div><div style="display: flex; align-items: flex-start; gap: 12px; margin: 8px -16px 0; padding: 8px 16px"><span style="flex: 0 0 auto; padding-top: 2px; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.User01" class="size-5" aria-hidden="true"></x-import></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">{{sf.me}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sf.meSub}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">From your account. You hand it over and make the declaration.</span></span></div><div style="display: flex; gap: 8px; padding: 12px; margin-top: 12px; border-radius: 8px; background: var(--color-bg-secondary); box-shadow: 0 0 0 1px var(--color-border-secondary)"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.CreditCard02" class="size-5" aria-hidden="true"></x-import></span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary)">Sender pays: you pay by card at the counter, the shipping rate plus a handling fee. The price depends on weight and size, so it’s set at the window.</span></div><sc-if value="{{sf.behalfAsk}}" hint-placeholder-val="{{true}}"><div style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary); margin-top: 24px">Sending on behalf of someone else?</div><div role="radiogroup" aria-label="Sending on behalf of someone else?" style="margin-top: 8px; border-radius: 12px; box-shadow: 0 0 0 1px var(--color-border-secondary)">
+          <sc-for list="{{sf.behalf}}" as="o" hint-placeholder-count="2">
+            <button type="button" role="radio" aria-checked="{{o.on}}" class="row-btn" onClick="{{o.go}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-top: 1px solid {{o.rule}}; background: none; font: inherit; text-align: left; cursor: pointer; border-radius: 12px">
+              <sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="flex: 0 0 20px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 9999px; border: 6px solid var(--color-bg-brand-solid)"></span></sc-if>
+              <sc-if value="{{!o.on}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="flex: 0 0 20px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--color-border-primary)"></span></sc-if>
+              <span style="font-size: 16px; line-height: 24px; color: var(--color-text-primary)">{{o.label}}</span>
+            </button>
+          </sc-for>
+        </div><sc-if value="{{sf.behalfYes}}" hint-placeholder-val="{{false}}"><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="Name on label" is-required="{{true}}" value="{{sf.label}}" on-change="{{sf.setLabel}}" placeholder="A person or a department" is-invalid="{{!!sf.labelErr}}" hint="{{sf.labelErr}}"></x-import></div><div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary); padding-top: 6px">Prints as the sender on the label. You’re still the shipper.</div></sc-if></sc-if><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-tertiary); margin-top: 24px">Processed at</div><div style="display: flex; align-items: flex-start; gap: 12px; margin: 8px -16px 0; padding: 8px 16px"><span style="flex: 0 0 auto; padding-top: 2px; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.MarkerPin01" class="size-5" aria-hidden="true"></x-import></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">{{sf.mrName}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sf.mrAddr}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sf.mrHours}}</span></span></div><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-tertiary); margin-top: 24px">Return undeliverable packages to</div><sc-if value="{{sf.retView}}" hint-placeholder-val="{{true}}"><div style="display: flex; align-items: flex-start; gap: 12px; margin: 8px -16px 0; padding: 8px 16px"><span style="flex: 0 0 auto; padding-top: 2px; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Home02" class="size-5" aria-hidden="true"></x-import></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">{{sf.retLine1}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sf.retLine2}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sf.retLine3}}</span></span><x-import component-from-global-scope="UntitledUI.Button" color="tertiary" size="lg" on-press="{{sf.retEditGo}}">Edit</x-import></div></sc-if><sc-if value="{{sf.retEdit}}" hint-placeholder-val="{{false}}"><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="Street address" is-required="{{true}}" value="{{sf.ret.street}}" on-change="{{sf.setRetStreet}}" placeholder=""></x-import></div><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="City" is-required="{{true}}" value="{{sf.ret.city}}" on-change="{{sf.setRetCity}}" placeholder=""></x-import></div><div style="display: flex; gap: 12px"><div style="flex: 1 1 0"><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="State" is-required="{{true}}" value="{{sf.ret.state}}" on-change="{{sf.setRetState}}" placeholder=""></x-import></div></div><div style="flex: 1 1 0"><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="ZIP" is-required="{{true}}" value="{{sf.ret.zip}}" on-change="{{sf.setRetZip}}" placeholder=""></x-import></div></div></div><div style="display: flex; justify-content: flex-start; margin-top: 8px"><x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="lg" on-press="{{sf.retDone}}">Done</x-import></div></sc-if></sc-if>
+      <sc-if value="{{sf.s2}}" hint-placeholder-val="{{false}}"><div style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary); margin-top: 8px">Who’s it going to?</div><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="Full name" is-required="{{true}}" value="{{sf.r.name}}" on-change="{{sf.setName}}" placeholder="" is-invalid="{{!!sf.nameErr}}" hint="{{sf.nameErr}}"></x-import></div><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="Phone" is-required="{{true}}" type="tel" value="{{sf.r.phone}}" on-change="{{sf.setPhone}}" placeholder="(617) 555-0148" is-invalid="{{!!sf.phoneErr}}" hint="{{sf.phoneHint}}"></x-import></div><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="Email (optional)" type="email" value="{{sf.r.email}}" on-change="{{sf.setEmail}}" placeholder="name@example.com"></x-import></div><div style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary); margin-top: 24px">Address</div><div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">US addresses only, including Puerto Rico, US territories and APO / FPO / DPO.</div><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="Street address" is-required="{{true}}" value="{{sf.r.street}}" on-change="{{sf.setStreet}}" placeholder="" is-invalid="{{!!sf.streetErr}}" hint="{{sf.streetErr}}"></x-import></div><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="Apt, suite (optional)" value="{{sf.r.apt}}" on-change="{{sf.setApt}}" placeholder=""></x-import></div><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="City" is-required="{{true}}" value="{{sf.r.city}}" on-change="{{sf.setCity}}" placeholder="" is-invalid="{{!!sf.cityErr}}" hint="{{sf.cityErr}}"></x-import></div><div style="display: flex; gap: 12px"><div style="flex: 1 1 0"><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="State" is-required="{{true}}" value="{{sf.r.state}}" on-change="{{sf.setState}}" placeholder="MA" is-invalid="{{!!sf.stateErr}}" hint="{{sf.stateErr}}"></x-import></div></div><div style="flex: 1 1 0"><div style="margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Input" size="lg" label="ZIP" is-required="{{true}}" value="{{sf.r.zip}}" on-change="{{sf.setZip}}" placeholder="02143" is-invalid="{{!!sf.zipErr}}" hint="{{sf.zipErr}}"></x-import></div></div></div><sc-if value="{{sf.poBox}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 8px; padding: 12px; margin-top: 12px; border-radius: 8px; background: var(--color-bg-secondary); box-shadow: 0 0 0 1px var(--color-border-secondary)"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.InfoCircle" class="size-5" aria-hidden="true"></x-import></span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary)">PO boxes: only USPS can deliver there, so the mailroom will ship it with USPS.</span></div></sc-if><sc-if value="{{sf.checking}}" hint-placeholder-val="{{false}}"><div role="status" style="display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)"><x-import component-from-global-scope="UntitledUI.LoadingIndicator" type="line-simple" size="sm"></x-import>Checking the address…</div></sc-if><sc-if value="{{sf.verified}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 8px; padding: 12px; margin-top: 12px; border-radius: 8px; background: #ECFDF3; box-shadow: 0 0 0 1px #ABEFC6"><span style="display: flex; flex: 0 0 auto; color: #079455"><x-import component-from-global-scope="UntitledUI.Icons.CheckCircle" class="size-5" aria-hidden="true"></x-import></span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary)">Address verified.</span></div></sc-if><sc-if value="{{sf.stdUsed}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 8px; padding: 12px; margin-top: 12px; border-radius: 8px; background: #ECFDF3; box-shadow: 0 0 0 1px #ABEFC6"><span style="display: flex; flex: 0 0 auto; color: #079455"><x-import component-from-global-scope="UntitledUI.Icons.CheckCircle" class="size-5" aria-hidden="true"></x-import></span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary)">Using the standardized address.</span></div></sc-if><sc-if value="{{sf.isStd}}" hint-placeholder-val="{{false}}"><div role="alert" style="margin-top: 16px; padding: 16px; border-radius: 12px; background: var(--color-bg-brand-primary); box-shadow: 0 0 0 1px var(--color-border-brand)"><div style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">We found a standardized address</div><div style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary); margin-top: 4px">{{sf.stdLine1}}<br>{{sf.stdLine2}}</div><div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px"><div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" on-press="{{sf.useStd}}">Use suggested address</x-import></div><div style="display: flex; justify-content: center"><x-import component-from-global-scope="UntitledUI.Button" color="tertiary" size="lg" on-press="{{sf.keepMine}}">Keep what I entered</x-import></div></div></div></sc-if><sc-if value="{{sf.isBad}}" hint-placeholder-val="{{false}}"><div role="alert" style="margin-top: 16px; padding: 16px; border-radius: 12px; background: #FFFAEB; box-shadow: 0 0 0 1px #FEDF89"><div style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">Address can’t be verified</div><div style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary); margin-top: 4px">Check the street, city and ZIP. If it’s right, you can continue and the mailroom confirms it at the counter.</div><div style="display: flex; margin-top: 12px"><x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="lg" on-press="{{sf.badOk}}">Use this address anyway</x-import></div></div></sc-if></sc-if>
+      <sc-if value="{{sf.s3}}" hint-placeholder-val="{{false}}"><div style="font-size: 20px; line-height: 30px; font-weight: 600; color: var(--color-text-primary); margin-top: 4px">Declaration of contents</div><div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary); margin-top: 4px">This is your own legal declaration for this package. The mailroom checks it with you at the counter, and you stay responsible for it.</div><div style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary); margin-top: 24px">Does it contain lithium batteries? <span aria-hidden="true" style="color: var(--color-text-brand-tertiary)">*</span></div><div role="radiogroup" aria-label="Does it contain lithium batteries?" style="margin-top: 8px; border-radius: 12px; box-shadow: 0 0 0 1px var(--color-border-secondary)">
+          <sc-for list="{{sf.lith}}" as="o" hint-placeholder-count="2">
+            <button type="button" role="radio" aria-checked="{{o.on}}" class="row-btn" onClick="{{o.go}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-top: 1px solid {{o.rule}}; background: none; font: inherit; text-align: left; cursor: pointer; border-radius: 12px">
+              <sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="flex: 0 0 20px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 9999px; border: 6px solid var(--color-bg-brand-solid)"></span></sc-if>
+              <sc-if value="{{!o.on}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="flex: 0 0 20px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--color-border-primary)"></span></sc-if>
+              <span style="font-size: 16px; line-height: 24px; color: var(--color-text-primary)">{{o.label}}</span>
+            </button>
+          </sc-for>
+        </div><sc-if value="{{sf.lithErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size: 14px; line-height: 20px; color: var(--color-text-error-primary); padding-top: 4px">{{sf.lithErr}}</div></sc-if><sc-if value="{{sf.lithYes}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-tertiary); margin-top: 20px">Battery type · select at least one <span aria-hidden="true" style="color: var(--color-text-brand-tertiary)">*</span></div><sc-for list="{{sf.types}}" as="o" hint-placeholder-count="1">
+          <button type="button" role="checkbox" aria-checked="{{o.on}}" class="row-btn" onClick="{{o.go}}" style="display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
+            <span style="padding-top: 2px; display: flex; pointer-events: none"><x-import component-from-global-scope="UntitledUI.Checkbox" size="md" is-selected="{{o.on}}" aria-hidden="true"></x-import></span>
+            <span style="flex: 1 1 auto"><span style="display: block; font-size: 16px; line-height: 24px; color: var(--color-text-primary)">{{o.label}}</span><sc-if value="{{o.hasSub}}" hint-placeholder-val="{{false}}"><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{o.sub}}</span></sc-if></span>
+          </button>
+        </sc-for><sc-if value="{{sf.typeErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size: 14px; line-height: 20px; color: var(--color-text-error-primary); padding-top: 4px">{{sf.typeErr}}</div></sc-if><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-tertiary); margin-top: 12px">Condition <span aria-hidden="true" style="color: var(--color-text-brand-tertiary)">*</span></div><sc-for list="{{sf.intact}}" as="o" hint-placeholder-count="1">
+          <button type="button" role="checkbox" aria-checked="{{o.on}}" class="row-btn" onClick="{{o.go}}" style="display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
+            <span style="padding-top: 2px; display: flex; pointer-events: none"><x-import component-from-global-scope="UntitledUI.Checkbox" size="md" is-selected="{{o.on}}" aria-hidden="true"></x-import></span>
+            <span style="flex: 1 1 auto"><span style="display: block; font-size: 16px; line-height: 24px; color: var(--color-text-primary)">{{o.label}}</span><sc-if value="{{o.hasSub}}" hint-placeholder-val="{{false}}"><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{o.sub}}</span></sc-if></span>
+          </button>
+        </sc-for><sc-if value="{{sf.intactErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size: 14px; line-height: 20px; color: var(--color-text-error-primary); padding-top: 4px">{{sf.intactErr}}</div></sc-if><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-tertiary); margin-top: 12px">Size limit · select at least one <span aria-hidden="true" style="color: var(--color-text-brand-tertiary)">*</span></div><sc-for list="{{sf.sizes}}" as="o" hint-placeholder-count="1">
+          <button type="button" role="checkbox" aria-checked="{{o.on}}" class="row-btn" onClick="{{o.go}}" style="display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
+            <span style="padding-top: 2px; display: flex; pointer-events: none"><x-import component-from-global-scope="UntitledUI.Checkbox" size="md" is-selected="{{o.on}}" aria-hidden="true"></x-import></span>
+            <span style="flex: 1 1 auto"><span style="display: block; font-size: 16px; line-height: 24px; color: var(--color-text-primary)">{{o.label}}</span><sc-if value="{{o.hasSub}}" hint-placeholder-val="{{false}}"><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{o.sub}}</span></sc-if></span>
+          </button>
+        </sc-for><sc-if value="{{sf.sizeBlock}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 8px; padding: 12px; margin-top: 12px; border-radius: 8px; background: #FEF3F2; box-shadow: 0 0 0 1px #FECDCA"><span style="display: flex; flex: 0 0 auto; color: #D92D20"><x-import component-from-global-scope="UntitledUI.Icons.AlertCircle" class="size-5" aria-hidden="true"></x-import></span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary)">If neither size limit applies, this item can’t be shipped through the app. Speak to the mailroom at Hollis Hall.</span></div></sc-if></sc-if><div style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary); margin-top: 24px">Hazardous materials</div><sc-for list="{{sf.haz}}" as="o" hint-placeholder-count="1">
+          <button type="button" role="checkbox" aria-checked="{{o.on}}" class="row-btn" onClick="{{o.go}}" style="display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
+            <span style="padding-top: 2px; display: flex; pointer-events: none"><x-import component-from-global-scope="UntitledUI.Checkbox" size="md" is-selected="{{o.on}}" aria-hidden="true"></x-import></span>
+            <span style="flex: 1 1 auto"><span style="display: block; font-size: 16px; line-height: 24px; color: var(--color-text-primary)">{{o.label}}</span><sc-if value="{{o.hasSub}}" hint-placeholder-val="{{false}}"><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{o.sub}}</span></sc-if></span>
+          </button>
+        </sc-for><button type="button" class="row-btn" onClick="{{sf.hazList}}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary); cursor: pointer; text-align: left">See full list</button><sc-if value="{{sf.hazAsk}}" hint-placeholder-val="{{false}}"><div style="margin-top: 8px"><x-import component-from-global-scope="UntitledUI.TextArea" label="Describe the hazardous contents" is-required="{{true}}" placeholder="For example tablet, alkaline battery, nail polish" value="{{sf.hazText}}" on-change="{{sf.setHazText}}" is-invalid="{{!!sf.hazErr}}" hint="{{sf.hazErr}}" rows="{{3}}"></x-import></div><div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary); padding-top: 6px">The mailroom reviews it at the counter and may refuse the shipment.</div></sc-if><sc-if value="{{sf.ground}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 8px; padding: 12px; margin-top: 12px; border-radius: 8px; background: #FFFAEB; box-shadow: 0 0 0 1px #FEDF89"><span style="display: flex; flex: 0 0 auto; color: #B54708"><x-import component-from-global-scope="UntitledUI.Icons.Truck01" class="size-5" aria-hidden="true"></x-import></span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary)">Air services will be unavailable. These contents ship ground only.</span></div></sc-if><div style="margin-top: 24px; padding: 16px; border-radius: 12px; box-shadow: 0 0 0 2px var(--color-border-brand)"><div style="display: flex; gap: 8px; align-items: center; color: var(--color-fg-brand-primary)"><x-import component-from-global-scope="UntitledUI.Icons.ShieldTick" class="size-5" aria-hidden="true"></x-import><span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">Your declaration <span aria-hidden="true" style="color: var(--color-text-brand-tertiary)">*</span></span></div><sc-for list="{{sf.confirm}}" as="o" hint-placeholder-count="1">
+          <button type="button" role="checkbox" aria-checked="{{o.on}}" class="row-btn" onClick="{{o.go}}" style="display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
+            <span style="padding-top: 2px; display: flex; pointer-events: none"><x-import component-from-global-scope="UntitledUI.Checkbox" size="md" is-selected="{{o.on}}" aria-hidden="true"></x-import></span>
+            <span style="flex: 1 1 auto"><span style="display: block; font-size: 16px; line-height: 24px; color: var(--color-text-primary)">{{o.label}}</span><sc-if value="{{o.hasSub}}" hint-placeholder-val="{{false}}"><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{o.sub}}</span></sc-if></span>
+          </button>
+        </sc-for><sc-if value="{{sf.confirmErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size: 14px; line-height: 20px; color: var(--color-text-error-primary); padding-top: 4px">{{sf.confirmErr}}</div></sc-if></div></sc-if>
+      <sc-if value="{{sf.s4}}" hint-placeholder-val="{{false}}"><div style="font-size: 20px; line-height: 30px; font-weight: 600; color: var(--color-text-primary); margin: 4px 0 12px">{{sf.reviewTitle}}</div><sc-if value="{{!!sf.shareNote}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 8px; padding: 12px; margin: 0 0 12px; border-radius: 8px; background: var(--color-bg-secondary); box-shadow: 0 0 0 1px var(--color-border-secondary)"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.InfoCircle" class="size-5" aria-hidden="true"></x-import></span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary)">{{sf.shareNote}}</span></div></sc-if><sc-for list="{{sf.rv}}" as="x" hint-placeholder-count="5"><div style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; margin: 0 -16px; border-top: 1px solid var(--color-border-secondary)"><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-tertiary)">{{x.k}}</span><sc-for list="{{x.lines}}" as="l" hint-placeholder-count="1"><span style="display: block; margin-top: 2px; font-size: 16px; line-height: 24px; color: var(--color-text-primary)">{{l.t}}</span></sc-for></span><sc-if value="{{x.canEdit}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Button" color="tertiary" size="lg" on-press="{{x.go}}">Edit</x-import></sc-if></div></sc-for><div style="margin: 0 -16px; border-top: 1px solid var(--color-border-secondary)"></div><sc-if value="{{sf.notEdit}}" hint-placeholder-val="{{true}}"><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-tertiary); margin-top: 16px">What to bring to the counter</div><div style="display: flex; align-items: flex-start; gap: 12px; margin: 8px -16px 0; padding: 8px 16px"><span style="flex: 0 0 auto; padding-top: 2px; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Package" class="size-5" aria-hidden="true"></x-import></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">The package</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Packed and closed. You can pack it yourself.</span></span></div><div style="display: flex; align-items: flex-start; gap: 12px; margin: 8px -16px 0; padding: 8px 16px"><span style="flex: 0 0 auto; padding-top: 2px; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.CreditCard01" class="size-5" aria-hidden="true"></x-import></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">Your student ID</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Staff check it when you hand it over.</span></span></div><div style="display: flex; align-items: flex-start; gap: 12px; margin: 8px -16px 0; padding: 8px 16px"><span style="flex: 0 0 auto; padding-top: 2px; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.CreditCard02" class="size-5" aria-hidden="true"></x-import></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">A card to pay</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Shipping rate plus a handling fee.</span></span></div><div style="display: flex; gap: 8px; padding: 12px; margin-top: 12px; border-radius: 8px; background: var(--color-bg-secondary); box-shadow: 0 0 0 1px var(--color-border-secondary)"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-5" aria-hidden="true"></x-import></span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-secondary)">{{sf.expires}}</span></div></sc-if></sc-if>
+    </main>
+    <div style="flex: 0 0 auto; padding: 12px 16px 34px; border-top: 1px solid var(--color-border-secondary); background: var(--color-bg-primary)">
+      <div class="fullw" style="opacity: {{sf.ctaOp}}; transition: opacity 150ms ease-out"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" is-disabled="{{sf.saveOff}}" on-press="{{sf.next}}">{{sf.cta}}</x-import></div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{shipSheets.acts}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="Request actions" full="{{true}}" top="{{422}}" z-index="{{60}}" on-close="{{closeSheet}}">
+      <div style="display: flex; flex-direction: column; font-family: Inter, sans-serif">
+        <x-import component-from-global-scope="UntitledMobile.ActionSheetRow" icon="{{ic.Edit05}}" label="Edit request" on-press="{{rq.editGo}}"></x-import>
+        <x-import component-from-global-scope="UntitledMobile.ActionSheetRow" icon="{{ic.XCircle}}" label="Cancel request" destructive="{{true}}" divider="{{false}}" on-press="{{shipSheets.actsCancel}}"></x-import>
+      </div>
+    </x-import>
+  </sc-if>
+  <sc-if value="{{shipSheets.cancel}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="Cancel this request?" full="{{true}}" top="{{422}}" z-index="{{60}}" on-close="{{closeSheet}}" footer="{{shipSheets.cancelFooter}}">
+      <div style="padding: 0 0 16px; font-size: 16px; line-height: 24px; color: var(--color-text-secondary)">The code stops working and nothing is shipped or charged.</div>
+    </x-import>
+  </sc-if>
+  <sc-if value="{{shipSheets.discard}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="{{shipSheets.discardTitle}}" full="{{true}}" top="{{422}}" z-index="{{60}}" on-close="{{closeSheet}}" footer="{{shipSheets.discardFooter}}">
+      <div style="padding: 0 0 16px; font-size: 16px; line-height: 24px; color: var(--color-text-secondary)">{{shipSheets.discardText}}</div>
+    </x-import>
+  </sc-if>
+  <sc-if value="{{shipSheets.noCard}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="You can’t ship from the app yet" full="{{true}}" top="{{422}}" z-index="{{60}}" on-close="{{closeSheet}}" footer="{{shipSheets.noCardFooter}}">
+      <div style="padding: 0 0 16px; font-size: 16px; line-height: 24px; color: var(--color-text-secondary)">Students pay by card at the counter, and Hollis Hall Mail Center doesn’t take card payments yet. Ask the mailroom how to ship: mail@northbridge.edu · (617) 555-0110.</div>
+    </x-import>
+  </sc-if>
+  <sc-if value="{{shipSheets.haz}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="Hazardous materials" full="{{true}}" top="{{96}}" z-index="{{60}}" on-close="{{closeSheet}}">
+      <div style="padding: 0 0 24px; font-size: 16px; line-height: 24px; color: var(--color-text-secondary)">Hand sanitizer or sanitizing products, photographic equipment, torch/flashlight, dry batteries, wet cell batteries, alkaline batteries, solar charger, ultracapacitor, chemicals (agricultural, industrial, household or volatile), toxic or corrosive substances, pesticides, compressed gases, flammable liquids, perfumes, resins, inks, paints, sealants, adhesives, mercury, fireworks, ammunition, flares, nail polish, wax, glue, spray paint, lighter fluid, radioactive substances, pharmaceuticals, dry ice, medical equipment, vaccines or virus samples, or anything that would qualify as Dangerous Goods or Hazardous Materials.</div>
+    </x-import>
   </sc-if>
 
   <!-- ============ SHEETS ============ -->
@@ -1492,15 +1669,16 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
   <sc-if value="{{mi.chooseSheet}}" hint-placeholder-val="{{false}}">
     <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="Choose an action" full="{{true}}" top="{{422}}" z-index="{{60}}" on-close="{{mi.closeChoose}}">
       <div style="display: flex; flex-direction: column; font-family: Inter, sans-serif">
-        <!-- From ⋮ (nothing checked), Send a package sits first, apart from the item actions. -->
+        <!-- From ⋮ (nothing checked), Ship a package sits first, apart from the item actions. -->
         <sc-if value="{{mi.sendRow}}" hint-placeholder-val="{{false}}">
           <button type="button" class="row-btn" onClick="{{mi.sendGo}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
             <span aria-hidden="true" style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Send01" class="size-5"></x-import></span>
-            <span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">Send a package</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Start it here, then bring it to the window</span></span>
+            <span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">Ship a package</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Start it here, then bring it to the window</span></span>
             <span aria-hidden="true" style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5"></x-import></span>
           </button>
           <div aria-hidden="true" style="height: 16px"></div>
         </sc-if>
+        <sc-if value="{{mi.chooseItems}}" hint-placeholder-val="{{true}}">
         <div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary); padding-bottom: 8px">{{mi.chooseLead}}</div>
         <sc-for list="{{mi.chooseRows}}" as="a" hint-placeholder-count="3">
           <button type="button" class="row-btn" onClick="{{a.go}}" aria-disabled="{{a.off}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border: 0; border-top: 1px solid var(--color-border-secondary); background: none; font: inherit; text-align: left; opacity: {{a.op}}; cursor: pointer">
@@ -1510,6 +1688,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             <sc-if value="{{a.on}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5"></x-import></span></sc-if>
           </button>
         </sc-for>
+        </sc-if>
       </div>
     </x-import>
   </sc-if>
@@ -1597,20 +1776,28 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
     </sc-if>
   </sc-if>
 
-  <!-- Pickup ask to Jordan: half sheet with the asked items and the place; Accept or Can't do it (nothing makes him go now). -->
+  <!-- Pickup ask to Jordan: same anatomy as the Pickup request sheet (photo + name, request sentence, What this means, Accept / Decline). -->
   <sc-if value="{{askIn.sheet}}" hint-placeholder-val="{{false}}">
-    <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="{{askIn.title}}" full="{{true}}" top="{{422}}" z-index="{{60}}" on-close="{{closeSheet}}" footer="{{askIn.footer}}">
-      <div style="display: flex; flex-direction: column; gap: 12px; font-family: Inter, sans-serif">
-        <div style="font-size: 16px; line-height: 24px; color: var(--color-text-secondary)">{{askIn.lead}}</div>
-        <div style="margin: 0 -20px">
-          <sc-for list="{{askIn.rows}}" as="r" hint-placeholder-count="1">
-            <div style="display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 8px 20px; border-top: 1px solid var(--color-border-secondary)">
-              <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{r.from}}</span>
-              <span style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{r.sub}}</span>
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="{{askIn.title}}" full="{{true}}" top="{{96}}" z-index="{{60}}" on-close="{{closeSheet}}">
+      <div style="min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding-bottom: 34px; font-family: Inter, sans-serif">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+          <x-import component-from-global-scope="UntitledUI.Avatar" size="2xl" src="{{askIn.photo}}" initials="{{askIn.ini}}" alt="{{askIn.name}}"></x-import>
+          <span><span style="display: block; font-size: 20px; line-height: 30px; font-weight: 600; color: var(--color-text-primary)">{{askIn.name}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Student · {{brand.school}}</span></span>
+        </div>
+        <div style="font-size: 18px; line-height: 28px; color: var(--color-text-secondary); text-align: center">{{askIn.lead}}</div>
+        <section aria-label="What this means" style=" display: flex; flex-direction: column; gap: 16px">
+          <div style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-tertiary)">What this means</div>
+          <sc-for list="{{askIn.whatRows}}" as="w" hint-placeholder-count="3">
+            <div style="display: flex; align-items: flex-start; gap: 12px">
+              <span aria-hidden="true" style="flex: 0 0 auto; display: flex"><x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{w.icon}}" color="gray" theme="light" size="md"></x-import></span>
+              <span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{w.title}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{w.text}}</span></span>
             </div>
           </sc-for>
+        </section>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: auto">
+          <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{askIn.accept}}">Accept</x-import></div>
+          <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" on-press="{{askIn.decline}}">Decline</x-import></div>
         </div>
-        <div style="display: flex; gap: 8px; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-5" aria-hidden="true"></x-import></span><span>{{askIn.hours}}</span></div>
       </div>
     </x-import>
   </sc-if>
@@ -1701,7 +1888,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
   <!-- Pickup request: full sheet from the Home card and the Pickup people row. Who's asking and what they want at the top
        (large photo so you recognize them, request in large text); the reassurance sits right above the pinned buttons. -->
   <sc-if value="{{pp.reqSheet}}" hint-placeholder-val="{{false}}">
-    <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="Pickup request" full="{{true}}" top="{{96}}" z-index="{{60}}" on-close="{{closeSheet}}">
+    <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="Pickup person request" full="{{true}}" top="{{96}}" z-index="{{60}}" on-close="{{closeSheet}}">
       <div style="min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding-bottom: 34px; font-family: Inter, sans-serif">
         <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
           <x-import component-from-global-scope="UntitledUI.Avatar" size="2xl" src="{{pp.selPhoto}}" initials="{{pp.selIni}}" alt="{{pp.selName}}"></x-import>
@@ -1993,8 +2180,10 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         </sc-for>
         <span>Away</span>
         <button type="button" class="uu-btn" data-tip="Jordan is away from today to Tue, Oct 27: packages headed to a locker are held at the window. Tap again to turn Away off." onClick="{{proto.awayGo}}" style="background: none">{{proto.awayLabel}}</button>
-        <span>From you Sent items</span>
-        <button type="button" class="uu-btn" data-tip="From you: 3 example sent items with placeholder statuses, and Send a package at the top of the list. Off shows the empty state." onClick="{{proto.sentGo}}" style="background: none">{{proto.sentLabel}}</button>
+        <span>Shipping</span>
+        <sc-for list="{{proto.ship}}" as="b" hint-placeholder-count="6">
+          <button type="button" class="uu-btn" data-tip="{{b.tip}}" disabled="{{b.off}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
+        </sc-for>
         <span>Pickup asks</span>
         <sc-for list="{{proto.asks}}" as="b" hint-placeholder-count="4">
           <button type="button" class="uu-btn" data-tip="{{b.tip}}" disabled="{{b.off}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
@@ -2156,6 +2345,109 @@ class Component extends DCLogic {
   askSkip(spot, base) { const k = Object.assign({}, base || {}); (this.state.asksOut || []).forEach((a) => { if (a.spot === spot && a.status !== 'declined') a.ids.forEach((id) => { k[id] = true; }); }); return k; }
   // Who step: people whose ask Jordan accepted start ticked at that place.
   askWho(spot) { const w = {}; (this.state.asksIn || []).forEach((a) => { if (a.status === 'accepted' && a.spot === spot) w[a.from] = true; }); return w; }
+  // Example sent items (From you). Steps are placeholders until sending is designed: Started → Dropped off → Shipped → Delivered.
+  sentSeed() {
+    return [
+      { id: 's1', to: 'Linda Ellis', badge: 'Bring it to the window', color: 'brand', where: 'Started today · Drop off at Hollis Hall', trk: '', spot: 'hollis', step: 0, started: 'Today · 8:40 AM' },
+      { id: 's2', to: 'Alex Rivera', badge: 'Shipped', color: 'gray', where: 'Sent Oct 16 from Hollis Hall', trk: 'USPS · 9400 ••• 7710', carrier: 'USPS', trkShort: '9400 ••• 7710', spot: 'hollis', step: 2, started: 'Oct 15 · 7:12 PM', dropped: 'Oct 16 · 10:05 AM', shipped: 'Oct 16 · 3:30 PM' },
+      { id: 's3', to: 'Amazon return', badge: 'Delivered', color: 'success', where: 'Delivered Oct 12', trk: 'UPS · 1Z7R ••• 3381', carrier: 'UPS', trkShort: '1Z7R ••• 3381', spot: 'hollis', step: 3, started: 'Oct 8 · 6:02 PM', dropped: 'Oct 9 · 11:20 AM', shipped: 'Oct 9 · 4:15 PM', delivered: 'Oct 12 · 1:48 PM' }];
+  }
+  // ----- Shipping requests (student app) -----
+  reqSeed(data) {
+    if (data === 'new') return [];
+    const D0 = { lith: 'no', tc: false, tp: false, ts: false, intact: false, sm: false, si: false, haz: true, hazText: '', confirm: true };
+    const ret = this.shipRet();
+    return [
+      { id: 'r1', t: 3, age: 121, code: 'SR-4821', status: 'waiting', created: 'Today · 10:40 AM', expires: 'Wed, Oct 21 · 10:40 AM', behalf: 'yes', label: 'Maya Ellis', ret,
+        r: { name: 'Linda Ellis', phone: '(617) 555-0199', email: 'linda.ellis@gmail.com', street: '88 Maple Ave', apt: '', city: 'Newton', state: 'MA', zip: '02458-1406' }, d: Object.assign({}, D0) },
+      { id: 'r2', t: 2, code: 'SR-4790', status: 'printed', created: 'Oct 16 · 9:12 AM', printed: 'Oct 16 · 3:30 PM', carrier: 'USPS', service: 'Ground Advantage', trk: '9400 ••• 7710', eta: 'Mon, Oct 19', paid: '$11.85 by card', behalf: 'no', label: '', ret,
+        r: { name: 'Alex Rivera', phone: '(617) 555-0148', email: '', street: '45 Elm St', apt: 'Apt 3', city: 'Somerville', state: 'MA', zip: '02143-1234' }, d: Object.assign({}, D0) },
+      { id: 'r3', t: 1, code: 'SR-4702', status: 'expired', created: 'Oct 12 · 6:02 PM', expires: 'Oct 13 · 6:02 PM', behalf: 'no', label: '', ret,
+        r: { name: 'Priya Natarajan', phone: '(512) 555-0112', email: '', street: '1200 Barton Springs Rd', apt: '', city: 'Austin', state: 'TX', zip: '78704-1101' }, d: Object.assign({}, D0) }
+    ];
+  }
+  shipRet() { return { line1: 'Jordan Ellis · Mailbox 4417', street: 'Hollis Hall Mail Center, 12 Hollis Rd', city: 'Northbridge', state: 'MA', zip: '02459' }; }
+  shipBlank() {
+    return { step: 1, back: false, behalf: 'no', label: '', retEdit: false, ret: this.shipRet(), r: { name: '', phone: '', email: '', street: '', apt: '', city: '', state: '', zip: '' }, addr: 'idle',
+      d: { lith: null, tc: false, tp: false, ts: false, intact: false, sm: false, si: false, haz: false, hazText: '', confirm: false }, tried: {}, editId: null, group: null, dirty: false };
+  }
+  // Start again / Ship another / Edit: copy the shipper, name on label, payment, recipient and declaration. The confirmation box must be ticked again (except when editing).
+  shipDraftFrom(r, keepConfirm) {
+    return Object.assign(this.shipBlank(), { behalf: r.behalf, label: r.label || '', ret: Object.assign({}, r.ret || this.shipRet()), r: Object.assign({}, r.r), addr: 'verified',
+      d: Object.assign({}, r.d, { confirm: !!keepConfirm }), dirty: true });
+  }
+  shipSet(patch) { this.setState({ ship: Object.assign({}, this.state.ship, patch, { dirty: true }) }); }
+  shipBack() { const D = this.state.ship; if (!D) return; if (D.step > 1) this.setState({ ship: Object.assign({}, D, { step: D.step - 1, back: false }) }); }
+  shipValid(D, n) {
+    const st = this.state, r = D.r, d = D.d;
+    if (n === 1) return !(!st.noBehalf && D.behalf === 'yes' && !D.label.trim());
+    if (n === 2) {
+      const ST = 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC PR VI GU AS MP AA AE AP'.split(' ');
+      return !!r.name.trim() && (r.phone || '').replace(/\D/g, '').length === 10 && !!r.street.trim() && !!r.city.trim() && ST.indexOf((r.state || '').trim().toUpperCase()) >= 0 && /^\d{5}(-\d{4})?$/.test((r.zip || '').trim());
+    }
+    if (n === 3) {
+      if (!d.lith || !d.confirm) return false;
+      if (d.lith === 'yes' && (!(d.tc || d.tp || d.ts) || !d.intact || !(d.sm || d.si))) return false;
+      if (!d.haz && !d.hazText.trim()) return false;
+      return true;
+    }
+    return true;
+  }
+  shipNext() {
+    const D = this.state.ship; if (!D) return;
+    const go = (n) => { this.setState({ ship: Object.assign({}, this.state.ship, { step: n, back: false }) }); setTimeout(() => document.querySelectorAll('.ship-scroll').forEach((el) => { el.scrollTop = 0; }), 0); };
+    const after = () => (D.back || D.editId ? 4 : D.step + 1);
+    if (D.step === 4) { if (D.editId && !this.shipValid(D, 3)) { this.setState({ ship: Object.assign({}, D, { step: 3, tried: Object.assign({}, D.tried, { 3: true }) }) }); return; } return this.shipSubmit(); }
+    if (!this.shipValid(D, D.step)) { this.setState({ ship: Object.assign({}, D, { tried: Object.assign({}, D.tried, { [D.step]: true }) }) });
+      // Continue stays tappable at 50%: scroll to the first missing item so the student sees what's needed.
+      setTimeout(() => { const box = document.querySelector('.ship-scroll'); if (!box) return; const els = [...box.querySelectorAll('[aria-invalid="true"], [role="alert"]')]; if (!els.length) return;
+        const top = els.map((e) => e.getBoundingClientRect().top).reduce((m, v) => Math.min(m, v), Infinity); const bt = box.getBoundingClientRect().top;
+        box.scrollTo({ top: Math.max(0, box.scrollTop + top - bt - 140), behavior: 'smooth' }); }, 60); return; }
+    if (D.step === 2) {
+      if (D.addr === 'checking') return;
+      if (D.addr === 'idle') {
+        this.setState({ ship: Object.assign({}, D, { addr: 'checking' }) });
+        clearTimeout(this._addrT);
+        this._addrT = setTimeout(() => { const res = this.state.shipAddr || 'verified', S = this.state.ship; if (!S) return;
+          if (res === 'verified') { this.setState({ ship: Object.assign({}, S, { addr: 'verified' }) }); setTimeout(() => this.state.ship && this.state.ship.step === 2 && go(S.back || S.editId ? 4 : 3), 600); }
+          else { this.setState({ ship: Object.assign({}, S, { addr: res }) }); setTimeout(() => document.querySelectorAll('.ship-scroll').forEach((el) => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })), 50); } }, 900);
+        return;
+      }
+      if (D.addr === 'std' || D.addr === 'bad') return;
+    }
+    go(after());
+  }
+  shipSubmit() {
+    const D = this.state.ship, st = this.state; if (!D) return;
+    if (D.editId) {
+      // A shipment = packages to the same recipient: recipient, shipper (Name on label) and return address apply to every waiting package in it; the declaration stays per package.
+      const me0 = (st.reqs || []).find((x) => x.id === D.editId), g = me0 && me0.group;
+      const mates = g ? (st.reqs || []).filter((x) => x.group === g && x.status === 'waiting') : [];
+      this.setState({ ship: null, reqs: (st.reqs || []).map((x) => (x.id === D.editId ? Object.assign({}, x, { behalf: D.behalf, label: D.label, ret: D.ret, r: D.r, d: D.d }) : g && x.group === g && x.status === 'waiting' ? Object.assign({}, x, { behalf: D.behalf, label: D.label, ret: D.ret, r: Object.assign({}, D.r) }) : x)) });
+      this.showToast(mates.length > 1 ? 'Changes saved to ' + mates.length + ' packages' : 'Changes saved'); return;
+    }
+    const num = st.nextSR || 4823, id = 'r' + Date.now(), code = 'SR-' + num;
+    const req = { id, t: Date.now(), age: 0, code, status: 'waiting', created: 'Today · 12:41 PM', expires: 'Wed, Oct 21 · 12:41 PM', behalf: st.noBehalf ? 'no' : D.behalf, label: st.noBehalf ? '' : D.label, ret: D.ret, r: D.r, d: D.d, group: D.group || null };
+    const reqs = (st.reqs || []).concat([req]);
+    const ids = [id];
+    this.setState({ ship: null, reqs, nextSR: num + 1, sentOn: true, stack: (st.stack || []).filter((x) => x.v !== 'req').concat([{ v: 'req', id, ids }]), reqIx: ids.length - 1 });
+    setTimeout(() => { const el = document.querySelector('[data-req-carousel]'); if (el) el.scrollLeft = el.clientWidth * (ids.length - 1); }, 60);
+    setTimeout(() => this.showToast('Shipping request submitted'), 300); // in-app feedback; push banners are for mailroom events
+  }
+  notify(title, body, req) { clearTimeout(this._noticeT); this.setState({ notice: { kind: 'ship', title, body, req } }); this._noticeT = setTimeout(() => this.setState({ notice: null }), 5000); }
+  // Simulate › Shipping: move the first open request along (or the newest one).
+  reqEvent(kind) {
+    const st = this.state, reqs = st.reqs || [];
+    const t = reqs.find((r) => r.status === 'waiting' || r.status === 'counter') || reqs[reqs.length - 1]; if (!t) return;
+    const up = (patch) => this.setState({ protoOpen: false, reqs: reqs.map((x) => (x.id === t.id ? Object.assign({}, x, patch) : x)),
+      // Past the counter it becomes an ordinary item: an open code screen for it turns into Item details.
+      stack: patch.status && patch.status !== 'counter' ? (st.stack || []).map((x) => (x.v === 'req' && x.id === t.id ? { v: 'item', id: t.id } : x)) : st.stack });
+    if (kind === 'counter') { up({ status: 'counter' }); return; }
+    if (kind === 'printed') { up({ status: 'printed', printed: 'Today · 1:05 PM', carrier: 'UPS', service: 'Ground', trk: '1Z9W ••• 4417', eta: 'Fri, Oct 23', paid: '$14.20 by card' }); this.notify('Label printed', t.code + ' · UPS Ground 1Z9W ••• 4417. Your receipt is in the app.', t.id); return; }
+    if (kind === 'canceled') { up({ status: 'canceled', canceledBy: 'mailroom', reason: 'the declared contents can’t be shipped' }); this.notify('Request canceled by the mailroom', t.code + ' · Open it to see why and start again.', t.id); return; }
+    if (kind === 'expired') { up({ status: 'expired', expires: 'Today · 12:41 PM' }); this.notify('Shipping request expired', t.code + ' · Start again from the same details.', t.id); return; }
+    if (kind === 'remind') { this.setState({ protoOpen: false, reqs: reqs.map((x) => (x.id === t.id ? Object.assign({}, x, { age: 20 * 60 }) : x)) }); this.notify('Expires in 4 hours', t.code + ' · Bring it to Hollis Hall Mail Center before ' + (t.expires || '').split(' · ').pop() + '.', t.id); }
+  }
   seedHistory() {
     return [
       { id: 'h1', from: 'Target', carrier: 'UPS', trk: '1Z77X0090321449012', spot: 'hollis', status: 'done', when: 'Oct 12 · 2:34 PM', place: 'Window 1', proof: 'Student ID scanned', notes: [] },
@@ -2165,7 +2457,7 @@ class Component extends DCLogic {
   }
   fresh(data, near) {
     return {
-      tab: 'home', stack: [], sheet: null, sentOn: null, away: null, dateFor: null, hoursState: 'open', skip: {}, selWarn: false, arrSkip: {}, arrWarn: false, arrStep: 'items', arrWho: {}, others: this.seedOthers(data), asksOut: [], asksIn: data === 'full' ? [{ id: 'ai1', from: 'pf1', spot: 'hollis', ids: ['o1'], status: 'new' }] : [], askCtx: null, askPick: null, askInSel: null, noOrder: true, sumHide: null, sumLeaving: null,
+      tab: 'home', stack: [], sheet: null, sentOn: null, reqs: this.reqSeed(data), nextSR: 4823, ship: null, reqIx: 0, shipAddr: 'verified', noLabels: false, noCards: false, noBehalf: false, away: null, dateFor: null, hoursState: 'open', skip: {}, selWarn: false, arrSkip: {}, arrWarn: false, arrStep: 'items', arrWho: {}, others: this.seedOthers(data), asksOut: [], asksIn: data === 'full' ? [{ id: 'ai1', from: 'pf1', spot: 'hollis', ids: ['o1'], status: 'new' }] : [], askCtx: null, askPick: null, askInSel: null, noOrder: true, sumHide: null, sumLeaving: null,
       dist: 1.2, locOff: false, data: data, items: this.seedItems(data, false), combined: false, history: this.seedHistory(),
       q: null, done: null, booking: null, busyDay: 'thu', busyHour: null, remind: true,
       filter: 'all', iSeg: 'for', iq: '', iF: { st: [], d0: null, d1: null }, iStep: 'main', iDraft: null, selIds: [], selAct: null, selPlace: null, iMonth: 10, repWhy: null, repText: '', notif: { push: true, sms: true, email: false }, toast: null, protoOpen: false, nextTicket: 118, arrived: null,
@@ -2877,7 +3169,7 @@ class Component extends DCLogic {
     const decorate = (g) => g.map((gr) => Object.assign({}, gr, { items: gr.items.map((r) => Object.assign(r, { on: selIds.indexOf(r.id) >= 0, selLabel: (selIds.indexOf(r.id) >= 0 ? 'Uncheck ' : 'Check ') + r.from, toggle: toggleSel(byId(r.id)) })) }));
     out.groups = decorate(act ? modeGroups : out.groups);
     out.hasGroups = out.groups.length > 0;
-    out.inMode = !!act; out.notMode = !act;
+    out.inMode = !!act; out.notMode = !act; out.sendFor = !act && !st.noLabels;
     out.noRes = out.noRes && !act; out.noItems = out.noItems && !act;
     out.isFor = out.isFor || !!act; out.isFrom = out.isFrom && !act;
     out.filtered = out.filtered && !act;
@@ -2900,17 +3192,15 @@ class Component extends DCLogic {
     out.openChoose = () => { this.kbClose(); this.setState({ selIds: [], sheet: 'iChoose' }); };
     out.chooseSheet = st.sheet === 'iChoose'; out.chooseRows = chooseRows;
     // From you: example sent items (Simulate › Sent items). Statuses are placeholders until sending is designed.
-    const SENT = [
-      { to: 'Linda Ellis', badge: 'Bring it to the window', color: 'brand', where: 'Started today · Drop off at Hollis Hall', trk: '' },
-      { to: 'Alex Rivera', badge: 'Shipped', color: 'gray', where: 'Sent Oct 16 from Hollis Hall', trk: 'USPS · 9400 ••• 7710' },
-      { to: 'Amazon return', badge: 'Delivered', color: 'success', where: 'Delivered Oct 12', trk: 'UPS · 1Z7R ••• 3381' }];
+    const SENT = this.sentSeed();
     const fromIs = (st.iSeg || 'for') === 'from';
     const sentShown = st.sentOn !== undefined && st.sentOn !== null ? st.sentOn : st.data !== 'new'; // on by default; a new student has none
     out.fromList = fromIs && sentShown; out.fromEmpty = fromIs && !sentShown; out.sentN = SENT.length;
-    out.sent = SENT.map((x) => Object.assign({}, x, { hasTrk: !!x.trk, aria: 'To ' + x.to + ', ' + x.badge }));
-    out.sentOpen = () => this.showToast('Sent items aren’t part of this prototype yet', 'neutral');
-    out.sendMock = true; out.sendRow = false; // Send a package lives on From you only (the ⋮ sheet is item actions).
-    out.sendGo = () => this.setState({ sheet: null, iSeg: 'from' }, () => this.showToast('Send a package isn’t part of this prototype yet', 'neutral'));
+    out.sent = SENT.map((x) => Object.assign({}, x, { hasTrk: !!x.trk, aria: 'To ' + x.to + ', ' + x.badge, open: () => this.navLater(() => this.setState({ stack: (this.state.stack || []).concat([{ v: 'item', id: x.id }]) })) }));
+
+    out.sendRow = !st.noLabels; out.chooseItems = (st.iSeg || 'for') !== 'from'; // Ship a package is a Deliveries action: first row of ⋮ on both tabs; item actions only on For you. // Ship a package lives on From you only (the ⋮ sheet is item actions).
+    out.sendMock = !st.noLabels; out.sendList = !st.noLabels; // Hidden when the mailroom doesn't offer shipping labels.
+    out.sendGo = () => (st.noCards ? this.setState({ sheet: 'shipNoCard' }) : this.setState({ sheet: null, iSeg: 'from', ship: this.shipBlank() }));
     out.chooseLead = one ? 'For the item you checked, ' + (one.from || one.carrier + ' package') : 'For your items';
     out.closeChoose = () => this.setState({ sheet: null, selIds: act ? selIds : [] });
     // Report several items: one report, added to each item's Notes.
@@ -3180,9 +3470,65 @@ class Component extends DCLogic {
     }
 
     // ----- item screen -----
-    let it = { life: [], steps: [], facts: [], notes: [] };
+    let it = { life: [], steps: [], facts: [], notes: [], notSent: true };
     if (view === 'item') {
       const i = items.find((x) => x.id === top.id) || st.history.find((x) => x.id === top.id);
+      // Shipping request after the counter (label printed, expired, canceled by the mailroom): same Item details page and patterns as incoming items.
+      const rr = !i && (st.reqs || []).find((x) => x.id === top.id && ['printed', 'expired', 'canceled'].indexOf(x.status) >= 0);
+      if (rr) {
+        const isP = rr.status === 'printed', isX = rr.status === 'expired';
+        const S = isP ? [
+          { k: 'iReady', title: 'Delivered', sub: 'Estimated ' + rr.eta, done: false },
+          { k: 'iTruck', title: 'Label printed · ' + rr.carrier + ' ' + rr.service, sub: rr.printed + ' · Hollis Hall', done: true },
+          { k: 'iBox', title: 'Dropped off at the counter', sub: rr.printed, done: true },
+          { k: 'iClock', title: 'Shipping request submitted', sub: rr.created, done: true }]
+          : [{ k: 'iBell', title: isX ? 'Request expired' : 'Canceled by the mailroom', sub: isX ? rr.expires : (rr.reason || ''), done: true },
+             { k: 'iClock', title: 'Shipping request submitted', sub: rr.created, done: true }];
+        const curIx = Math.max(0, S.findIndex((x) => x.done));
+        const acts = S.map((x, ix) => { const on = ix === curIx, next = !x.done;
+          return { title: x.title, sub: x.sub, isNote: false, text: '', photo: false, iReady: x.k === 'iReady', iBell: x.k === 'iBell', iBox: x.k === 'iBox', iTruck: x.k === 'iTruck', iNote: false, iLock: false, iClock: x.k === 'iClock',
+            bg: on ? (isP ? 'var(--color-bg-success-primary)' : 'var(--color-bg-secondary)') : 'var(--color-bg-secondary)', fg: on ? (isP ? 'var(--color-fg-success-primary)' : 'var(--color-fg-secondary)') : 'var(--color-fg-quaternary)', weight: on ? 600 : 500, tfg: next ? 'var(--color-text-tertiary)' : 'var(--color-text-primary)', line: ix === S.length - 1 ? 'transparent' : 'var(--color-border-secondary)' }; });
+        const cur = acts[curIx], meta = [cur.sub, plural(acts.length, 'update')].filter(Boolean).join(' · ');
+        const facts = isP ? [['Carrier', rr.carrier], ['Service', rr.service], ['Tracking', rr.trk], ['Estimated delivery', rr.eta], ['Paid', rr.paid]] : [['To', rr.r.name + ', ' + rr.r.city + ', ' + rr.r.state], ['Started', rr.created]];
+        const again = () => this.setState({ ship: Object.assign(this.shipDraftFrom(rr), { step: 3 }) });
+        const actsAll = isP ? [{ label: 'View receipt', icon: ic.Receipt || ic.File02, go: () => this.setState({ sheet: null }, () => this.showToast('Receipt isn’t part of this prototype yet', 'neutral')) }] : [];
+        it = { isSent: true, notSent: false, from: 'To ' + rr.r.name, spotName: 'Hollis Hall', openPlace: () => this.navLater(() => this.setState({ stack: (this.state.stack || []).concat([{ v: 'spot', id: 'hollis' }]) })),
+          today: false, isLocker: false, isProc: false, steps: [], life: [], isDone: false, doneText: '', canAsk: false, ask: { asked: false }, askAgain: false,
+          hasShip: true, shipText: isP ? 'On its way · arrives ' + rr.eta : isX ? 'It wasn’t brought to the counter by ' + rr.expires + ', so the mailroom closed it. Nothing was shipped or charged.' : 'Hollis Hall canceled it: ' + (rr.reason || 'it can’t be shipped as declared') + '. Nothing was shipped or charged.',
+          shipBg: isP ? 'var(--color-bg-success-primary)' : 'var(--color-bg-secondary)', shipRing: isP ? 'var(--color-utility-green-200)' : 'var(--color-border-secondary)', shipFg: isP ? 'var(--color-fg-success-primary)' : 'var(--color-fg-quaternary)', shipOk: isP, shipInfo: !isP,
+          hasPhoto: false, hasNotes: false, notes: [], notLocker: true, acts, curList: [cur], actCount: acts.length,
+          cur: Object.assign({}, cur, { line: cur.title, meta }),
+          hasMain: true, main: isP ? 'Track on ' + rr.carrier : 'Start again with the same details', mainIcon: isP ? ic.Truck01 : ic.RefreshCw01, mainGo: isP ? () => this.showToast('Opens ' + rr.carrier + ' tracking (not part of this prototype)', 'neutral') : again,
+          hasActs: actsAll.length > 0, actRows: actsAll.map((a, ix) => ({ label: a.label, sub: '', icon: a.icon, go: a.go, rule: ix ? 'var(--color-border-secondary)' : 'transparent' })), actsSheet: st.sheet === 'iActs', openActs: () => this.setState({ sheet: 'iActs' }),
+          facts: facts.map((f, ix) => { const copy = f[0] === 'Tracking'; return { k: f[0], v: f[1], rule: rule(ix), copy, static: !copy, cursor: copy ? 'pointer' : 'default', badge: false, badgeLabel: '', badgeColor: 'gray', askAgain: false,
+            go: copy ? () => { this.showToast('Tracking number copied'); } : () => {} }; }),
+          openActivity: () => this.setState({ sheet: 'activity' }) };
+      }
+      const sx = !i && !rr && this.sentSeed().find((x) => x.id === top.id);
+      if (sx) {
+        // Sent item: same Item details, send steps only (placeholders), no pickup actions.
+        const place = SPOTS[sx.spot].name;
+        const S = [
+          { k: 'iReady', title: 'Delivered', sub: sx.delivered, done: sx.step >= 3 },
+          { k: 'iTruck', title: 'Shipped' + (sx.carrier ? ' with ' + sx.carrier : ''), sub: sx.shipped, done: sx.step >= 2 },
+          { k: 'iBox', title: 'Dropped off at the window', sub: sx.dropped ? sx.dropped + ' · ' + place : 'Next: bring it to the ' + place + ' window', done: sx.step >= 1 },
+          { k: 'iClock', title: 'Started in the app', sub: sx.started, done: true }].filter((x) => x.done || x.k === 'iBox');
+        const curIx = Math.max(0, S.findIndex((x) => x.done));
+        const acts = S.map((x, ix) => { const on = ix === curIx, next = !x.done;
+          return { title: x.title, sub: x.sub, isNote: false, text: '', photo: false, iReady: x.k === 'iReady', iBell: false, iBox: x.k === 'iBox', iTruck: x.k === 'iTruck', iNote: false, iLock: false, iClock: x.k === 'iClock',
+            bg: on ? 'var(--color-bg-success-primary)' : 'var(--color-bg-secondary)', fg: on ? 'var(--color-fg-success-primary)' : 'var(--color-fg-quaternary)', weight: on ? 600 : 500, tfg: next ? 'var(--color-text-tertiary)' : 'var(--color-text-primary)', line: ix === S.length - 1 ? 'transparent' : 'var(--color-border-secondary)' }; });
+        const cur = acts[curIx], meta = [cur.sub, plural(acts.length, 'update')].filter(Boolean).join(' · ');
+        const facts = [['Recipient', sx.to]];
+        if (sx.carrier) facts.push(['Carrier', sx.carrier]);
+        if (sx.trkShort) facts.push(['Tracking', sx.trkShort]);
+        facts.push(['Started', sx.started]);
+        it = { isSent: true, notSent: false, from: sx.to, spotName: place, openPlace: () => this.navLater(() => this.setState({ stack: (this.state.stack || []).concat([{ v: 'spot', id: sx.spot }]) })),
+          today: false, isLocker: false, isProc: false, steps: [], life: [], isDone: false, doneText: '', canAsk: false, ask: { asked: false }, askAgain: false,
+          hasPhoto: false, hasNotes: false, notes: [], notLocker: true, hasMain: false, hasMap: false, hasActs: false, acts, curList: [cur], actCount: acts.length,
+          cur: Object.assign({}, cur, { line: cur.title, meta }),
+          facts: facts.map((f, ix) => ({ k: f[0], v: f[1], rule: rule(ix), copy: false, static: true, cursor: 'default', badge: false, badgeLabel: '', badgeColor: 'gray', askAgain: false, go: () => {} })),
+          openActivity: () => this.setState({ sheet: 'activity' }) };
+      }
       if (i) {
         const b = badgeOf(i);
         const facts = [['Carrier', i.carrier]];
@@ -3194,7 +3540,7 @@ class Component extends DCLogic {
         facts.push(['Tracking', this.short(i.trk)]);
         const stepIx = i.stage === 'Sorting' ? 1 : 0;
         it = {
-          canAsk: i.status === 'ready' && !!SPOTS[i.spot].mailroom && !askOf(i.id), askGo: () => this.askOpen(i.spot, [i.id]),
+          notSent: true, isSent: false, canAsk: i.status === 'ready' && !!SPOTS[i.spot].mailroom && !askOf(i.id), askGo: () => this.askOpen(i.spot, [i.id]),
           ask: askLine(i.id), askAgain: !!askOf(i.id) && askOf(i.id).status === 'declined', askAgainGo: () => { const a = askOf(i.id); if (a) this.askOpen(a.spot, a.ids); },
           from: i.from, badge: b[0], badgeColor: b[1], spotName: i.dest ? 'Going to ' + SPOTS[i.dest].name : SPOTS[i.spot].name,
           today: i.status === 'ready' && !!i.perishable,
@@ -3478,11 +3824,162 @@ class Component extends DCLogic {
       tabs: !view, plainHeader: false, home: !view, items: view === 'items', pickup: view === 'pickup',
       pushed: !!view, spot: view === 'spot' && !!s, locker: false,
       item: view === 'item', busy: view === 'busy', account: view === 'account',
-      people: view === 'people', addStudent: view === 'addStudent', addGuest: view === 'addGuest'
+      people: view === 'people', addStudent: view === 'addStudent', addGuest: view === 'addGuest', req: view === 'req'
     };
     const NAMES = { short: ['Jordan', 'Ellis'], long: ['Christopher', 'Montgomery-Alvarez'] };
     const nm = NAMES[st.nameLen || 'short'];
     const me = { first: nm[0], full: nm[0] + ' ' + nm[1], ini: nm[0][0] + nm[1][0], photo: (st.nameLen || 'short') === 'short' && !st.photoOff ? 'assets/6c0f656a448ff8a35a9a6a5c78bb4fa1.jpg' : '' };
+    // ----- Shipping request (student app). Students only: pay by card at the counter. Wording matches the web app. -----
+    const SHIP_MR = { name: 'Hollis Hall Mail Center', addr: '12 Hollis Rd, Northbridge, MA 02459', hours: 'Open today · 7 AM – 8 PM' };
+    const RSTAT = { waiting: ['Waiting for drop-off', 'brand'], /* web app status: Waiting */ counter: ['At counter', 'warning'], printed: ['Label printed', 'success'], expired: ['Expired', 'gray'], canceled: ['Canceled', 'error'] };
+    const reqs = st.reqs || [];
+    const reqGroup = (r) => (r.group && (r.status === 'waiting' || r.status === 'counter' || r.status === 'printed') ? reqs.filter((x) => x.group === r.group && x.status !== 'canceled' && x.status !== 'expired') : [r]);
+    const reqPos = (r) => { const g = reqGroup(r); return { n: g.indexOf(r) + 1, of: g.length }; };
+    const shortDate = (s) => (s || '').replace(/^(\w+), /, '$1 ').replace(/^Wed Oct 21/, 'Wed');
+    const toLine = (r) => r.r.name + (r.r.city ? ', ' + r.r.city + (r.r.state ? ', ' + r.r.state : '') : '');
+    const reqLine = (r) => { const p = reqPos(r), pk = p.of > 1 ? ' · Package ' + p.n + ' of ' + p.of : '';
+      if (r.status === 'waiting' || r.status === 'counter') return r.code + pk + ' · Expires ' + r.expires;
+      if (r.status === 'printed') return 'Labeled ' + r.printed + ' at Hollis Hall';
+      if (r.status === 'expired') return 'Expired ' + r.expires + ' · start again from the same details';
+      return (r.canceledBy === 'you' ? 'You canceled it' : 'Canceled by the mailroom') + ' · start again from the same details'; };
+    const qrSrc = (seed) => { let s = 0; for (const ch of seed) s = (s * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
+      const n = 25, c = 8, out = []; const fz = (x, y) => (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fz(x, y) && rnd() < 0.48) out.push('<rect x="' + x * c + '" y="' + y * c + '" width="8" height="8"/>');
+      const fd = (x, y) => '<rect x="' + x * c + '" y="' + y * c + '" width="56" height="56"/><rect x="' + (x + 1) * c + '" y="' + (y + 1) * c + '" width="40" height="40" fill="#fff"/><rect x="' + (x + 2) * c + '" y="' + (y + 2) * c + '" width="24" height="24"/>';
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" shape-rendering="crispEdges"><rect width="200" height="200" fill="#fff"/><g fill="#000">' + out.join('') + fd(0, 0) + fd(n - 7, 0) + fd(0, n - 7) + '</g></svg>'); };
+    const R0 = window.React, U0 = window.UntitledUI;
+    const btns = (a, aGo, b, bGo, bColor, aColor) => (R0 && U0 ? R0.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+      R0.createElement('div', { className: 'fullw' }, R0.createElement(U0.Button, { className: 'w-full', color: aColor || 'primary', size: 'lg', onPress: aGo }, a)),
+      R0.createElement('div', bColor === 'secondary' ? { className: 'fullw' } : { style: { display: 'flex', justifyContent: 'center' } }, R0.createElement(U0.Button, { className: bColor === 'secondary' ? 'w-full' : undefined, color: bColor || 'tertiary', size: 'lg', onPress: bGo }, b))) : null);
+
+    // Home: one drop-off card per package (each request is one box, one code, one timer), oldest first. Each opens only that request.
+    const reqActive = reqs.filter((r) => r.status === 'waiting' || r.status === 'counter');
+    const dur = (m) => (m < 1 ? 'just now' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h');
+    const shipCards = reqActive.slice().sort((a, b) => (b.age || 0) - (a.age || 0)).map((r) => {
+      const age = r.age || 0, left = Math.max(0, 24 * 60 - age), atCounter = r.status === 'counter', late = left <= 4 * 60;
+      return { key: r.id, name: SHIP_MR.name.replace(' Mail Center', ''), sub: 'To ' + r.r.name + ' · ' + r.code, waiting: !atCounter, atCounter,
+        here: !atCounter && inRange('hollis'), notHere: !(!atCounter && inRange('hollis')), eyebrow: "You're nearby · " + distTxt('hollis'),
+        // Arrived: same treatment as the nearby pickup card (brand outline, landing beat, primary action).
+        shadow: (!atCounter && inRange('hollis') ? '0 0 0 1px var(--color-border-brand)' : '0 0 0 1px var(--color-border-secondary)') + ', 0 1px 2px rgba(10, 13, 18, 0.05), 0 6px 16px -6px rgba(10, 13, 18, 0.10)',
+        landCls: !atCounter && inRange('hollis') && st.beatAt && Date.now() - st.beatAt < 1500 ? 'booked-beat' : '',
+        big: atCounter ? 'At the counter now' : inRange('hollis') ? 'Show the code at the counter' : 'Bring it in to finish shipping',
+        pct: Math.min(100, Math.round((age / (24 * 60)) * 100)), barLabel: 'Time used of the 24 hours to drop off',
+        fact: atCounter ? 'Staff are working on it' : 'Expires in ' + dur(left), factSub: atCounter ? '' : (age < 1 ? 'Started just now' : 'Started ' + dur(age) + ' ago'),
+        factFg: !atCounter && late ? 'var(--color-yellow-700)' : 'var(--color-text-primary)',
+        go: () => this.navLater(() => this.setState({ stack: [{ v: 'req', id: r.id }], reqIx: 0 })),
+        aria: SHIP_MR.name + ', package to ' + r.r.name + ', ' + r.code + '. ' + (atCounter ? 'At the counter now.' : 'Expires in ' + dur(left) + '.') }; });
+
+    // Contents: one-line summary of the declaration; second part is the ground-only warning.
+    const contentsOf = (r) => { const d = r.d || {}, gr = (d.lith === 'yes' && d.ts) || !d.haz; const parts = [];
+      if (d.lith === 'yes') parts.push(d.ts && !d.tc && !d.tp ? 'Standalone lithium batteries' : 'Lithium batteries · ' + [d.tc && 'in equipment', d.tp && 'packed with equipment', d.ts && 'standalone'].filter(Boolean).join(', '));
+      if (!d.haz) parts.push('Hazardous: ' + (d.hazText || 'described'));
+      return [parts.length ? parts.join(' · ') : 'No batteries or hazardous materials', gr ? 'ground only' : '']; };
+    // Request card screen (one card, or several to swipe through).
+    let rq = { cards: [], multi: false };
+    if (view === 'req') {
+      const ids = top.ids || (() => { const r = reqs.find((x) => x.id === top.id); return r ? [r.id] : []; })();
+      const list = ids.map((id) => reqs.find((x) => x.id === id)).filter(Boolean);
+      const ix = Math.min(Math.max(0, st.reqIx || 0), Math.max(0, list.length - 1)), r = list[ix];
+      rq = { multi: list.length > 1, dots: list.map((x, k) => ({ bg: k === ix ? 'var(--color-fg-brand-primary)' : 'var(--color-border-primary)' })),
+        onScroll: (e) => { const el = e && e.currentTarget; if (!el) return; const k = Math.round(el.scrollLeft / el.clientWidth); if (k !== (this.state.reqIx || 0)) this.setState({ reqIx: k }); },
+        cards: list.map((x) => { const p = reqPos(x), s0 = RSTAT[x.status];
+          return { head: p.of > 1 ? 'Package ' + p.n + ' of ' + p.of : x.code, badge: s0[0], color: s0[1], code: x.code, qr: qrSrc(x.code),
+            isWait: x.status === 'waiting', isCounter: x.status === 'counter', hasQr: x.status === 'waiting' || x.status === 'counter', qrOp: x.status === 'counter' ? '0.35' : '1',
+            isPrinted: x.status === 'printed', isEnded: x.status === 'expired' || x.status === 'canceled',
+            title: x.status === 'printed' ? 'On its way to ' + x.r.name : x.status === 'expired' ? 'This request expired' : x.canceledBy === 'you' ? 'You canceled this request' : 'Canceled by the mailroom',
+            text: x.status === 'printed' ? 'Labeled at ' + SHIP_MR.name + ' · ' + x.printed : x.status === 'expired' ? 'It wasn’t brought to the counter by ' + x.expires + ', so the mailroom closed it. Nothing was shipped or charged.'
+              : x.canceledBy === 'you' ? 'Nothing was shipped or charged.' : SHIP_MR.name + ' canceled it: ' + (x.reason || 'the package can’t be shipped as declared') + '. Nothing was shipped or charged.' }; }) };
+      if (r) {
+        const facts = r.status === 'printed' ? [['Carrier', r.carrier], ['Service', r.service], ['Tracking', r.trk], ['Estimated delivery', r.eta], ['Paid', r.paid]]
+          : (r.status === 'waiting' || r.status === 'counter') ? [['Expires', r.expires], ['Address', [r.r.street + (r.r.apt ? ' ' + r.r.apt : ''), r.r.city + ', ' + r.r.state].join(', ')], ['Contents', contentsOf(r)[0], contentsOf(r)[1]]].concat(r.behalf === 'yes' && r.label ? [['Name on label', r.label]] : [])
+          : [['To', toLine(r)], ['Started', r.created]];
+        Object.assign(rq, { toName: 'To ' + r.r.name, openPlace: () => this.navLater(() => this.setState({ stack: (this.state.stack || []).concat([{ v: 'spot', id: 'hollis' }]) })), facts: facts.map((f, k) => ({ k: f[0], v: f[1], warn: f[2] || '', hasWarn: !!f[2], rule: k ? 'var(--color-border-secondary)' : 'transparent' })),
+          isWait: r.status === 'waiting', isPrinted: r.status === 'printed', isEnded: r.status === 'expired' || r.status === 'canceled', isCounter: r.status === 'counter',
+          track: 'Track on ' + (r.carrier || 'carrier'), trackGo: () => this.showToast('Opens ' + (r.carrier || 'the carrier') + ' tracking (not part of this prototype)', 'neutral'),
+          receiptGo: () => this.showToast('Receipt isn’t part of this prototype yet', 'neutral'),
+          editGo: () => { const D0 = Object.assign(this.shipDraftFrom(r, true), { step: 4, editId: r.id, dirty: false }); D0.orig = JSON.stringify([D0.behalf, D0.label, D0.ret, D0.r, D0.d]); this.setState({ sheet: null, ship: D0 }); },
+          cancelGo: () => this.setState({ sheet: 'shipCancel', shipCancelId: r.id }),
+          // MVP: every package is its own request and card. Ship another package copies this request's details into a new, separate one (all steps editable; confirmation ticked again).
+          anotherGo: () => this.setState({ ship: Object.assign(this.shipDraftFrom(r), { step: 3 }) }),
+          againGo: () => this.setState({ ship: Object.assign(this.shipDraftFrom(r), { step: 3 }) }) });
+      }
+    }
+
+    // The 4-step flow (full-screen task).
+    const D = st.ship;
+    let sf = { show: false };
+    if (D) {
+      const d = D.d, rc = D.r, tried = D.tried || {};
+      const set = (patch) => this.shipSet(patch);
+      const setR = (k) => (v) => this.shipSet({ r: Object.assign({}, this.state.ship.r, { [k]: v }), addr: ['street', 'apt', 'city', 'state', 'zip'].indexOf(k) >= 0 ? 'idle' : this.state.ship.addr });
+      const setD = (k, v) => () => { const S = this.state.ship; this.shipSet({ d: Object.assign({}, S.d, { [k]: v === undefined ? !S.d[k] : v }, S.editId && k !== 'confirm' ? { confirm: false } : {}) }); };
+      const setRet = (k) => (v) => this.shipSet({ ret: Object.assign({}, this.state.ship.ret, { [k]: v }) });
+      const STEPS = ['Shipper', 'Recipient', 'Declaration of contents', 'Review'];
+      const behalfAsk = !st.noBehalf;
+      const phoneOk = (rc.phone || '').replace(/\D/g, '').length === 10;
+      const ST = 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC PR VI GU AS MP AA AE AP'.split(' ');
+      const stateOk = ST.indexOf((rc.state || '').trim().toUpperCase()) >= 0, zipOk = /^\d{5}(-\d{4})?$/.test((rc.zip || '').trim());
+      const poBox = /\bp\.?\s*o\.?\s*box\b/i.test(rc.street || '');
+      const err = (on, msg) => (on ? msg : '');
+      const t2 = !!tried[2];
+      const lithYes = d.lith === 'yes', typeOk = d.tc || d.tp || d.ts, sizeOk = d.sm || d.si, ground = (lithYes && d.ts) || !d.haz;
+      const t3 = !!tried[3];
+      const radio = (opts, val, go) => opts.map((o, k) => ({ label: o, on: val === o.toLowerCase(), go: () => go(o.toLowerCase()), rule: k ? 'var(--color-border-secondary)' : 'transparent' }));
+      const box = (key, label, sub) => ({ label, sub: sub || '', hasSub: !!sub, on: !!d[key], go: setD(key) });
+      const fmtAddr = (a) => [a.street + (a.apt ? ' ' + a.apt : ''), a.city + ', ' + a.state + ' ' + a.zip].join(', ');
+      const title = (s) => (s || '').toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\bSt\b/, 'St').replace(/\bApt\b/, 'Apt');
+      const stdAddr = { street: title(rc.street), apt: title(rc.apt), city: title(rc.city), state: (rc.state || '').toUpperCase(), zip: /^\d{5}$/.test(rc.zip || '') ? rc.zip + '-1234' : rc.zip };
+      const groupN = D.editId ? (() => { const e = reqs.find((x) => x.id === D.editId); return e && e.group ? reqs.filter((x) => x.group === e.group && x.status === 'waiting').length : 1; })() : 1;
+      const isEdit = !!D.editId, changed = isEdit && D.orig !== JSON.stringify([D.behalf, D.label, D.ret, D.r, D.d]);
+      sf = { show: true, isEdit, notEdit: !isEdit, title: isEdit ? 'Edit request' : D.another ? 'Add another package' : 'Ship a package', saveOff: isEdit && D.step === 4 && !changed, ctaOp: D.step < 4 && !this.shipValid(D, D.step) ? '0.5' : '1', step: D.step, s1: D.step === 1, s2: D.step === 2, s3: D.step === 3, s4: D.step === 4, stepName: STEPS[D.step - 1], stepN: D.another ? 'Step ' + (D.step - 2) + ' of 2' : 'Step ' + D.step + ' of 4', pct: D.another ? (D.step - 2) * 50 : D.step * 25,
+        backShow: isEdit ? D.step < 4 : D.another ? D.step > 3 : D.step > 1, back: () => (isEdit ? this.shipSet({ step: 4 }) : this.shipBack()), close: () => (isEdit ? (changed ? this.setState({ sheet: 'shipDiscard' }) : this.setState({ ship: null })) : this.state.ship && this.state.ship.dirty ? this.setState({ sheet: 'shipDiscard' }) : this.setState({ ship: null })),
+        cta: D.step === 4 ? (D.editId ? 'Save changes' : 'Submit shipping request') : isEdit && !(D.addr === 'checking' && D.step === 2) ? 'Done' : D.addr === 'checking' && D.step === 2 ? 'Checking address…' : 'Continue', next: () => this.shipNext(),
+        // 1 Shipper
+        me: me.full, meSub: 'jellis@northbridge.edu · Student', behalfAsk, behalf: radio(['No', 'Yes'], D.behalf, (v) => set({ behalf: v })), behalfYes: behalfAsk && D.behalf === 'yes',
+        label: D.label, setLabel: (v) => set({ label: v }), labelErr: err(tried[1] && D.behalf === 'yes' && !D.label.trim(), 'Enter the name to print on the label.'),
+        mrName: SHIP_MR.name, mrAddr: SHIP_MR.addr, mrHours: SHIP_MR.hours,
+        retView: !D.retEdit, retEdit: !!D.retEdit, retLine1: D.ret.line1, retLine2: D.ret.street, retLine3: D.ret.city + ', ' + D.ret.state + ' ' + D.ret.zip, retEditGo: () => set({ retEdit: true }),
+        ret: D.ret, setRetStreet: setRet('street'), setRetCity: setRet('city'), setRetState: setRet('state'), setRetZip: setRet('zip'), retDone: () => set({ retEdit: false }),
+        // 2 Recipient
+        r: rc, setName: setR('name'), setPhone: setR('phone'), setEmail: setR('email'), setStreet: setR('street'), setApt: setR('apt'), setCity: setR('city'), setState: setR('state'), setZip: setR('zip'),
+        nameErr: err(t2 && !rc.name.trim(), 'Enter the recipient’s name.'), phoneErr: err(t2 && !phoneOk, 'Enter a 10-digit phone number.'), phoneHint: t2 && !phoneOk ? 'Enter a 10-digit phone number.' : '10 digits. The carrier may call about delivery.',
+        streetErr: err(t2 && !rc.street.trim(), 'Enter a street address.'), cityErr: err(t2 && !rc.city.trim(), 'Enter a city.'), stateErr: err(t2 && !stateOk, 'US state or territory, or AA/AE/AP.'), zipErr: err(t2 && !zipOk, '5-digit ZIP.'),
+        poBox, checking: D.addr === 'checking', verified: D.addr === 'verified', isStd: D.addr === 'std', stdUsed: D.addr === 'std-used', isBad: D.addr === 'bad',
+        stdLine1: stdAddr.street + (stdAddr.apt ? ' ' + stdAddr.apt : ''), stdLine2: stdAddr.city + ', ' + stdAddr.state + ' ' + stdAddr.zip,
+        useStd: () => set({ r: Object.assign({}, rc, stdAddr), addr: 'std-used' }), keepMine: () => set({ addr: 'std-kept' }), badOk: () => { set({ addr: 'bad-ok' }); },
+        // 3 Declaration of contents
+        lith: radio(['No', 'Yes'], d.lith, (v) => set({ d: Object.assign({}, this.state.ship.d, { lith: v }, this.state.ship.editId ? { confirm: false } : {}) })), lithErr: err(t3 && !d.lith, 'Choose Yes or No.'), lithYes,
+        types: [box('tc', 'Contains lithium batteries that are contained in equipment'), box('tp', 'Contains lithium batteries that are packed with equipment'), box('ts', 'Contains standalone lithium batteries', 'Ground service only')],
+        typeErr: err(t3 && lithYes && !typeOk, 'Select at least one.'),
+        intact: [box('intact', 'The batteries, or the equipment containing them, are not compromised or damaged and are fully intact')], intactErr: err(t3 && lithYes && !d.intact, 'Damaged batteries can’t be shipped. Speak to the mailroom.'),
+        sizes: [box('sm', 'Contains less than 1 gram lithium content for Lithium Metal cells and less than 2 grams for Lithium Metal batteries'), box('si', 'Is less than 20 Wh for Lithium Ion cells and 100 Wh for Lithium Ion batteries')],
+        sizeBlock: lithYes && t3 && !sizeOk,
+        haz: [box('haz', 'I certify this item does not contain hazardous materials or dangerous goods, such as chemicals, aerosols, flammable liquids, or loose batteries.')], hazList: () => this.setState({ sheet: 'shipHaz' }),
+        hazAsk: !d.haz, hazText: d.hazText, setHazText: (v) => set({ d: Object.assign({}, this.state.ship.d, { hazText: v }, this.state.ship.editId ? { confirm: false } : {}) }), hazErr: err(t3 && !d.haz && !d.hazText.trim(), 'Describe what’s in the package.'), ground,
+        confirm: [box('confirm', 'I confirm this information is true, accurate, and complete.', 'Shipping hazardous goods without declaring them can bring carrier fines.')], confirmErr: err(t3 && !d.confirm, 'Confirm your declaration to continue.'),
+        // 4 Review
+        rv: [
+          { k: 'Shipper', lines: [me.full + ' · Student'].concat(D.behalf === 'yes' && D.label ? ['Name on label: ' + D.label] : []), go: () => set({ step: 1, back: true }) },
+          { k: 'Sender pays', lines: ['Card at the counter: shipping rate plus handling fee'], go: () => set({ step: 1, back: true }) },
+          { k: 'Recipient', lines: [rc.name + (rc.phone ? ' · ' + rc.phone : ''), rc.street ? fmtAddr(rc) : ''].concat(rc.email ? [rc.email] : []), go: () => set({ step: 2, back: true }) },
+          { k: 'Declaration of contents', lines: [d.lith === 'yes' ? 'Lithium batteries: ' + [d.tc && 'contained in equipment', d.tp && 'packed with equipment', d.ts && 'standalone'].filter(Boolean).join(', ') : 'No lithium batteries',
+            d.haz ? 'No hazardous materials' : 'Hazardous contents: ' + d.hazText, ground ? 'Ships ground only' : '', d.confirm ? 'Confirmed by you' : 'Not confirmed yet'].filter(Boolean), go: () => set({ step: 3, back: true }) },
+          { k: 'Return undeliverable packages to', lines: [D.ret.line1 + ', ' + D.ret.street], go: () => set({ step: 1, back: true }) }
+        ].map((x, k) => Object.assign(x, { canEdit: !((isEdit || D.another) && x.k === 'Sender pays') && !(D.another && x.k !== 'Declaration of contents'), lines: x.lines.filter(Boolean).map((t) => ({ t })) })),
+        shareNote: D.another ? 'Same recipient, shipper and return address as the rest of this shipment. To send to someone else, use Ship a package.' : isEdit && groupN > 1 ? 'Changes to the recipient, shipper and return address apply to ' + (groupN === 2 ? 'both packages' : 'all ' + groupN + ' packages') + ' in this shipment.' : '', reviewTitle: isEdit ? 'Change what you need, then save' : 'Check it before you submit', expires: 'Bring it to ' + SHIP_MR.name + ' within 24 hours. This request expires Wed, Oct 21 at 12:41 PM.', isEdit: !!D.editId };
+    }
+    const shipSheets = {
+      cancel: st.sheet === 'shipCancel', cancelFooter: btns('Cancel request', () => { const id = this.state.shipCancelId; this.setState({ sheet: null, reqs: (this.state.reqs || []).filter((x) => x.id !== id), stack: (this.state.stack || []).filter((x) => x.v !== 'req') }); this.showToast('Shipping request canceled', 'neutral'); /* student cancel: the request just goes away */ }, 'Keep it', () => this.setState({ sheet: null }), 'secondary', 'primary-destructive'),
+      discard: st.sheet === 'shipDiscard', discardTitle: st.ship && st.ship.editId ? 'Discard changes?' : 'Discard this request?', discardText: st.ship && st.ship.editId ? 'Your request stays as it was, with the same code.' : 'What you’ve entered for this package won’t be saved.',
+      discardFooter: btns(st.ship && st.ship.editId ? 'Discard changes' : 'Discard request', () => this.setState({ sheet: null, ship: null }), 'Keep editing', () => this.setState({ sheet: null }), 'secondary', 'primary-destructive'),
+      haz: st.sheet === 'shipHaz', acts: st.sheet === 'shipActs', actsCancel: () => this.setState({ sheet: 'shipCancel', shipCancelId: (top && (top.ids ? top.ids[st.reqIx || 0] : top.id)) || null }),
+      noCard: st.sheet === 'shipNoCard', noCardFooter: btns('OK', () => this.setState({ sheet: null }), 'Email the mailroom', () => this.showToast('Opens mail@northbridge.edu (not part of this prototype)', 'neutral'), 'tertiary')
+    };
+    // From you: the student's shipping requests, newest first.
+    { const ord = reqs.slice().sort((a, b) => (b.t || 0) - (a.t || 0));
+      mi.fromList = ((st.iSeg || 'for') === 'from') && ord.length > 0; mi.fromEmpty = ((st.iSeg || 'for') === 'from') && !ord.length; mi.sentN = ord.length;
+      mi.sent = ord.map((r) => { const s0 = RSTAT[r.status]; return { to: r.r.name, badge: s0[0], color: s0[1], where: reqLine(r), hasTrk: r.status === 'printed', trk: (r.carrier || '') + ' · ' + (r.trk || ''),
+        aria: 'Shipping request to ' + r.r.name + ', ' + s0[0], open: () => this.navLater(() => this.setState({ stack: (this.state.stack || []).concat([{ v: (r.status === 'waiting' || r.status === 'counter') ? 'req' : 'item', id: r.id }]), reqIx: 0 })) }; }); }
     tb.photo = me.photo || ''; tb.ini = me.ini;
     pk.whoRows.forEach((w) => { if (w.k === 'self') { w.photo = me.photo; w.ini = me.ini; } });
     const pageTitle = 'Hi, ' + me.first;
@@ -3502,11 +3999,11 @@ class Component extends DCLogic {
         return out.filter((c) => !H[c.key]).map((c, ix) => Object.assign(c, { mt: ix ? '8px' : '12px', cls: st.sumLeaving === c.key ? 'pp-leave' : '', hide: () => this.sumHide(c.key, true) })); })(),
       emptyTitle: procAll ? 'Nothing ready yet' : 'Nothing to pick up', emptyText: procAll ? "We'll let you know when something's ready to pick up." : 'New packages show up here as soon as a mailroom receives them.'
     };
-    const chrome = f.home ? { fg: '#FFFFFF', bg: 'transparent' } : { fg: '#000000', bg: 'var(--color-bg-primary)' };
+    const chrome = f.home && !st.ship ? { fg: '#FFFFFF', bg: 'transparent' } : { fg: '#000000', bg: 'var(--color-bg-primary)' };
     const scrollAt = (y) => (e) => { const on = (e && e.currentTarget ? e.currentTarget.scrollTop : 0) > y; if (on !== !!this.state.scrolled) this.setState({ scrolled: on }); };
     const spotNav = view === 'spot' && !!s;
-    const pushTitle = view === 'spot' ? '' : view === 'item' ? 'Item details' : view === 'busy' ? (bkg && bkg.spot === top.id ? 'Change pickup time' : 'Schedule pickup') : view === 'account' ? 'Account' : view === 'people' ? 'Pickup people' : view === 'addStudent' ? 'Add a student' : view === 'addGuest' ? 'Add someone else' : view === 'items' ? 'Deliveries' : view === 'pickup' ? (pk.heading ? 'On your way' : pk.done ? 'Picked up' : 'Your pickup') : '';
-    const toastBottom = tb.show ? '95px' : f.tabs ? '46px' : f.spot ? '218px' : f.busy || f.addStudent || f.addGuest ? '102px' : f.pickup ? '158px' : '46px';
+    const pushTitle = view === 'req' ? (top.ids && top.ids.length > 1 ? 'Shipping requests' : 'Shipping request') : view === 'spot' ? '' : view === 'item' ? 'Item details' : view === 'busy' ? (bkg && bkg.spot === top.id ? 'Change pickup time' : 'Schedule pickup') : view === 'account' ? 'Account' : view === 'people' ? 'Pickup people' : view === 'addStudent' ? 'Add a student' : view === 'addGuest' ? 'Add someone else' : view === 'items' ? 'Deliveries' : view === 'pickup' ? (pk.heading ? 'On your way' : pk.done ? 'Picked up' : 'Your pickup') : '';
+    const toastBottom = st.ship ? '108px' : view === 'req' && rq.isPrinted ? '164px' : view === 'req' && rq.isWait ? '108px' : view === 'req' && rq.isEnded ? '108px' : tb.show ? '95px' : f.tabs ? '46px' : f.spot ? '218px' : f.busy || f.addStudent || f.addGuest ? '102px' : f.pickup ? '158px' : '46px';
 
 
     // ----- pickup people -----
@@ -3765,7 +4262,21 @@ class Component extends DCLogic {
         { label: 'Permission ended', tip: 'The end date passes for the first permission that has one (either list)', off: !(st.pickers || []).concat(st.pickFor || []).some((x) => x.until && x.status !== 'request'), go: () => { const a = (st.pickers || []).find((x) => x.until && x.status !== 'pending'); const b = (st.pickFor || []).find((x) => x.until && x.status !== 'request'); if (a) { this.setState({ protoOpen: false, pickers: st.pickers.filter((x) => x !== a) }); this.showToast(a.name.split(' ')[0] + ' can no longer pick up for you. The end date passed.', 'neutral'); } else if (b) { this.setState({ protoOpen: false, pickFor: st.pickFor.filter((x) => x !== b) }); this.showToast('You can no longer pick up for ' + b.name.split(' ')[0] + '. The end date passed.', 'neutral'); } } }
       ],
       awayLabel: this.awayOn() ? 'Turn Away off' : 'Set Away now', awayGo: () => this.setState({ protoOpen: false, away: this.awayOn() ? null : { s: this.ppToday(), e: '2026-10-27' } }),
-      ...(() => { const on = st.sentOn !== undefined && st.sentOn !== null ? st.sentOn : st.data !== 'new'; return { sentLabel: on ? 'Hide sent items' : 'Show sent items', sentGo: () => this.setState({ protoOpen: false, sentOn: !on }) }; })(),
+      ship: (() => { const c = { protoOpen: false }, A = { verified: 'verified', std: 'standardized', bad: 'can’t verify' }, nx = { verified: 'std', std: 'bad', bad: 'verified' }, open = (st.reqs || []).some((r) => r.status === 'waiting' || r.status === 'counter');
+        const fill = () => { const D = this.state.ship || this.shipBlank(); this.setState(Object.assign({}, c, { ship: Object.assign({}, D, { step: Math.max(2, D.step), addr: 'idle', dirty: true, r: { name: 'Alex Rivera', phone: '(617) 555-0148', email: '', street: '45 Elm St', apt: 'Apt 3', city: 'Somerville', state: 'MA', zip: '02143' } }) })); };
+        return [
+          { label: 'Fill in a recipient', tip: 'Opens Ship a package on Recipient with Alex Rivera filled in (address not checked yet).', go: fill },
+          { label: 'Address check: ' + A[st.shipAddr || 'verified'], tip: 'What the address check returns when you continue from Recipient. Tap to cycle: verified → standardized → can’t verify.', go: () => this.setState(Object.assign({}, c, { shipAddr: nx[st.shipAddr || 'verified'] })) },
+          { label: 'Request at the counter', tip: 'Staff scan the first waiting request: it locks (no edit or cancel).', off: !open, go: () => this.reqEvent('counter') },
+          { label: 'Label printed', tip: 'Staff print the label: UPS Ground with tracking and receipt. Sends a notification.', off: !open, go: () => this.reqEvent('printed') },
+          { label: 'Canceled by the mailroom', tip: 'Staff cancel the first open request at the counter. Sends a notification.', off: !open, go: () => this.reqEvent('canceled') },
+          { label: 'Request expires', tip: 'The first waiting request passes its 24-hour expiry. Sends a notification.', off: !open, go: () => this.reqEvent('expired') },
+          { label: '4 hours left reminder', tip: 'Sends the reminder notification for the first waiting request.', off: !open, go: () => this.reqEvent('remind') },
+          { label: st.noLabels ? 'Mailroom offers labels: off' : 'Mailroom offers labels: on', tip: 'Off hides Ship a package (the mailroom doesn’t print shipping labels).', go: () => this.setState(Object.assign({}, c, { noLabels: !st.noLabels })) },
+          { label: st.noCards ? 'Takes card payments: off' : 'Takes card payments: on', tip: 'Off: Ship a package opens a sheet saying students can’t ship from the app and who to contact.', go: () => this.setState(Object.assign({}, c, { noCards: !st.noCards })) },
+          { label: st.noBehalf ? 'Ship on behalf: off' : 'Ship on behalf: on', tip: 'Site setting: students may ship on behalf of someone else (Name on label). Off hides the question.', go: () => this.setState(Object.assign({}, c, { noBehalf: !st.noBehalf })) },
+          { label: (st.reqs || []).length ? 'Clear shipping requests' : 'Example shipping requests', tip: 'Clear empties From you; Example restores SR-4821 Waiting, SR-4790 Label printed, SR-4702 Expired.', go: () => this.setState(Object.assign({}, c, { reqs: (st.reqs || []).length ? [] : this.reqSeed('full') })) }
+        ]; })(),
       asks: (() => { const out = (st.asksOut || [])[0], name = out ? ((st.pickers || []).find((x) => x.id === out.pid) || {}).name || 'They' : 'They', first = name.split(' ')[0];
         const set = (status) => () => this.setState({ protoOpen: false, asksOut: (st.asksOut || []).map((a, ix) => (ix ? a : Object.assign({}, a, { status }))), skip: status === 'declined' ? (() => { const k = Object.assign({}, st.skip); out.ids.forEach((id) => { delete k[id]; }); return k; })() : st.skip });
         return [
@@ -3803,7 +4314,7 @@ class Component extends DCLogic {
         };
       }),
       perm: [['always', 'Location: Always', 'Arrival alerts work with the app closed'], ['using', 'Location: While using app', 'Arrival alerts only while the app is open']].map(([k, l, t]) => ({ label: l, tip: t, on: st.perm === k, go: () => this.setState({ perm: k, protoOpen: false }) })),
-      data: DATA.map(([k, l, t]) => ({ label: l, tip: t, on: st.data === k, go: () => this.setState({ sentOn: null, data: k, items: this.seedItems(k, !!st.combined), history: k === 'new' ? [] : this.seedHistory(), others: this.seedOthers(k), asksOut: [], asksIn: k === 'full' ? [{ id: 'ai1', from: 'pf1', spot: 'hollis', ids: ['o1'], status: 'new' }] : [], noOrder: k === 'new' ? true : st.noOrder, pickFor: k === 'new' ? (st.pickFor || []).filter((x) => x.status !== 'request') : st.data === 'new' ? this.fresh(k).pickFor : st.pickFor, sumHide: null, iq: '', iF: { st: [], d0: null, d1: null }, q: null, done: null, heading: null, stack: [], sheet: null, skip: {}, editBk: false, protoOpen: false }) })),
+      data: DATA.map(([k, l, t]) => ({ label: l, tip: t, on: st.data === k, go: () => this.setState({ sentOn: null, reqs: this.reqSeed(k), ship: null, data: k, items: this.seedItems(k, !!st.combined), history: k === 'new' ? [] : this.seedHistory(), others: this.seedOthers(k), asksOut: [], asksIn: k === 'full' ? [{ id: 'ai1', from: 'pf1', spot: 'hollis', ids: ['o1'], status: 'new' }] : [], noOrder: k === 'new' ? true : st.noOrder, pickFor: k === 'new' ? (st.pickFor || []).filter((x) => x.status !== 'request') : st.data === 'new' ? this.fresh(k).pickFor : st.pickFor, sumHide: null, iq: '', iF: { st: [], d0: null, d1: null }, q: null, done: null, heading: null, stack: [], sheet: null, skip: {}, editBk: false, protoOpen: false }) })),
       shop: [{ label: 'School offers Shop', tip: 'On: Shop tab in the tab bar, and the booklet order on Home (Orders card waiting on you at the top + Booklet proof card). Off (default): 3 tabs, no shopping.', on: !st.noOrder, go: () => { const h = Object.assign({}, st.sumHide || {}); delete h.ord; this.setState({ noOrder: !st.noOrder, sumHide: h, protoOpen: false }); } }],
       book: BOOK.map(([k, l, t]) => ({ label: l, tip: t, on: bookKey === k, go: () => { const ids = items.filter((i) => i.spot === 'hollis' && i.status === 'ready').map((i) => i.id); this.setState({ protoOpen: false, editBk: false, skip: {}, booking: k === 'none' ? null : k === 'later' ? { spot: 'hollis', day: 'thu', hour: 6, remind: true, now: false, ids } : { spot: 'hollis', day: 'tue', hour: 2, remind: true, now: true, ids } }); } })),
       names: [['short', 'Jordan Ellis', 'A typical first name'], ['long', 'Christopher Montgomery-Alvarez', 'A long first name: the Home greeting wraps onto two balanced lines']].map(([k, l, t]) => ({ label: l, tip: t, on: (st.nameLen || 'short') === k, go: () => this.setState({ nameLen: k, protoOpen: false }) })),
@@ -3830,11 +4341,19 @@ class Component extends DCLogic {
     if (aInSel) {
       const pf = pfOf(aInSel.from), first = pf.name.split(' ')[0], n = aInSel.ids.length, place = SPOTS[aInSel.spot].short;
       askIn.title = 'Pick up for ' + first + '?';
-      askIn.lead = pf.name + ' asked you to pick up ' + n + ' item' + (n === 1 ? '' : 's') + ' at ' + place + '. Pick ' + (n === 1 ? 'it' : 'them') + ' up any time while it’s open.';
+      askIn.lead = first + ' wants you to pick up ' + n + ' item' + (n === 1 ? '' : 's') + ' at ' + place + '.';
+      askIn.name = pf.name; askIn.photo = pf.photo || ''; askIn.ini = (pf.name || '').split(' ').map((w) => w[0]).join('').slice(0, 2);
+      const its = (st.others || []).filter((o) => aInSel.ids.indexOf(o.id) >= 0);
+      askIn.whatRows = [
+        { icon: ic.Package, title: its.map((o) => o.from).join(', '), text: its.length === 1 ? (its[0].carrier ? its[0].carrier + ' · ' : '') + this.short(its[0].trk) : its.length + ' items at ' + place },
+        { icon: ic.Clock, title: place + ' · ' + hoursLine(aInSel.spot).txt, text: 'Pick ' + (n === 1 ? 'it' : 'them') + ' up any time while it’s open.' },
+        { icon: ic.UserSquare, title: 'Bring your own ID', text: 'Staff check your ID, not ' + first + '\u2019s.' },
+        { icon: ic.CalendarCheck01, title: 'Just ' + (n === 1 ? 'this item' : 'these items'), text: 'It ends once ' + (n === 1 ? 'it’s' : 'they’re') + ' picked up.' }];
       askIn.rows = (st.others || []).filter((o) => aInSel.ids.indexOf(o.id) >= 0).map((o) => ({ from: o.from, sub: (o.carrier ? o.carrier + ' · ' : '') + this.short(o.trk) }));
       askIn.hours = place + ' · ' + hoursLine(aInSel.spot).txt;
       const answer = (ok) => () => { this.setState({ sheet: null, askInSel: null, asksIn: (this.state.asksIn || []).map((a) => (a.id === aInSel.id ? Object.assign({}, a, { status: ok ? 'accepted' : 'declined' }) : a)).filter((a) => a.status !== 'declined') });
         this.showToast(ok ? 'You’ll pick up for ' + first + ' at ' + place : first + ' will be told you can’t'); };
+      askIn.accept = answer(true); askIn.decline = answer(false);
       askIn.footer = askR && askU ? askR.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
         askR.createElement('div', { className: 'fullw' }, askR.createElement(askU.Button, { className: 'w-full', color: 'primary', size: 'lg', onPress: answer(true) }, 'Accept')),
         askR.createElement('div', { style: { display: 'flex', justifyContent: 'center' } }, askR.createElement(askU.Button, { color: 'tertiary', size: 'lg', onPress: answer(false) }, 'Can’t do it'))) : null;
@@ -3844,7 +4363,7 @@ class Component extends DCLogic {
       ic, f, mi, tb, askIn, avatarVis: tb.show ? 'hidden' : 'visible', backVis: tb.show && view ? 'hidden' : 'visible', pageTitle, pushTitle, back: view === 'items' && mi.inMode ? mi.cancelMode : back, band, chrome, brand, me, ac, pp, kb,
       onHomeScroll: scrollAt(2), onSpotScroll: scrollAt(40),
       homeShadow: st.scrolled ? '0 1px 0 rgba(10, 13, 18, 0.08), 0 4px 12px -4px rgba(10, 13, 18, 0.18)' : 'none',
-      navMore: (view === 'item' && !!it.hasActs) || (view === 'items' && mi.notMode), navNoMore: !((view === 'item' && !!it.hasActs) || (view === 'items' && mi.notMode)), moreAria: view === 'items' ? 'Actions for your items' : 'Item actions', openActs: view === 'items' ? mi.openChoose : (it.openActs || (() => {})),
+      navMore: (view === 'item' && !!it.hasActs) || (view === 'items' && mi.notMode) || (view === 'req' && !!rq.isWait), navNoMore: !((view === 'item' && !!it.hasActs) || (view === 'items' && mi.notMode) || (view === 'req' && !!rq.isWait)), moreAria: view === 'items' ? 'Actions for your items' : view === 'req' ? 'Request actions' : 'Item actions', openActs: view === 'req' ? () => this.setState({ sheet: 'shipActs' }) : view === 'items' ? mi.openChoose : (it.openActs || (() => {})),
       navTitle: spotNav ? sp.titleName : view === 'items' && mi.inMode ? mi.modeTitle : pushTitle, navTitleOp: !spotNav || st.scrolled ? '1' : '0',
       navHasSub: false, navSub: spotNav ? (s.mailroom && s.lockers ? 'Mailroom and lockers' : s.mailroom ? 'Mailroom' : 'Lockers') : '',
       navLh: '24px', navRule: f.pushed && st.scrolled ? '0 1px 0 var(--color-border-secondary)' : 'none',
@@ -3863,7 +4382,7 @@ class Component extends DCLogic {
       openPickup: () => this.setState({ sheet: 'pickup', pstep: 'choose', pspot: sid, pmode: 'pickup', skip: this.askSkip(sid), selWarn: false }),
       headedFromBooking: () => { if (bkg) this.setState({ stack: [{ v: 'spot', id: bkg.spot }], sheet: 'pickup', pstep: 'items', pspot: bkg.spot, pmode: 'pickup', skip: {}, selWarn: false }); },
       cancelHeading: () => { this.setState({ heading: null, stack: [], sheet: null }); this.showToast("Got it. We won't check you in.", 'neutral'); },
-      notice: { show: !!st.notice, title: st.notice ? st.notice.title : '', body: st.notice ? st.notice.body : '', open: () => { clearTimeout(this._noticeT); if (st.notice && st.notice.kind === 'near') this.setState({ notice: null, sheet: null, stack: [{ v: 'spot', id: st.notice.spot }] }); else this.setState({ notice: null, sheet: 'checkedin', ticketAgain: false, stack: [] }); } },
+      notice: { show: !!st.notice, title: st.notice ? st.notice.title : '', body: st.notice ? st.notice.body : '', open: () => { clearTimeout(this._noticeT); if (st.notice && st.notice.kind === 'ship') { const id = st.notice.req, rq0 = (st.reqs || []).find((x) => x.id === id), v = rq0 && (rq0.status === 'waiting' || rq0.status === 'counter') ? 'req' : 'item'; this.setState({ notice: null, sheet: null, ship: null, stack: [{ v, id }], reqIx: 0 }); return; } if (st.notice && st.notice.kind === 'near') this.setState({ notice: null, sheet: null, stack: [{ v: 'spot', id: st.notice.spot }] }); else this.setState({ notice: null, sheet: 'checkedin', ticketAgain: false, stack: [] }); } },
       openBusy: () => {
         const mine = bkg && bkg.spot === sid ? bkg : null;
         this.setState({ stack: st.stack.concat([{ v: 'busy', id: sid }]), busyDay: mine ? mine.day : 'thu', busyHour: mine ? mine.hour : 6 });
@@ -3875,7 +4394,7 @@ class Component extends DCLogic {
       toast: { show: !!st.toast, text: st.toast ? st.toast.text : '', variant: st.toast ? st.toast.variant : 'success', bottom: toastBottom,
         icon: st.toast && st.toast.act === 'near' ? ic.MarkerPin01 : undefined,
         action: st.toast && st.toast.act === 'sumHide' ? { label: 'Undo', onPress: () => { const k = st.toast.id; clearTimeout(this._toastT); const h = Object.assign({}, this.state.sumHide || {}); delete h[k]; this.setState({ toast: null, sumHide: h }); } } : st.toast && st.toast.act === 'ppHide' ? { label: 'Undo', onPress: () => { const id = st.toast.id; clearTimeout(this._toastT); this.setState({ toast: null, pickFor: (this.state.pickFor || []).map((x) => (x.id === id ? Object.assign({}, x, { hidden: false }) : x)) }); } } : st.toast && st.toast.act === 'near' ? { label: 'Check in', onPress: () => { clearTimeout(this._toastT); this.setState({ toast: null }); openSpot(baseSid)(); } } : undefined },
-      proto
+      proto, rq, sf, shipCards, shipSheets
     };
   }
 }
