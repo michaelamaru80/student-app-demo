@@ -318,12 +318,11 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
                 <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
                   <sc-if value="{{sc.here}}" hint-placeholder-val="{{false}}"><span style="display: flex; align-items: center; gap: 6px"><span class="live-dot" aria-hidden="true" style="width: 8px; height: 8px; border-radius: 9999px; background: var(--color-fg-success-secondary)"></span><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary)">{{sc.eyebrow}}</span></span></sc-if>
                   <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{sc.name}}</span>
-                  <span style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sc.sub}}</span>
                 </span>
                 <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
               </span>
               <span style="display: flex; flex-direction: column; gap: 8px; width: 100%">
-                <span style="display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-brand-secondary)">{{sc.big}}</span>
+                <!-- Same focal block as the place card ("2 ready in lockers" + who): large black main line, recipient and code under it. --><span style="display: flex; flex-direction: column"><span style="font-size: 20px; line-height: 30px; font-weight: 600; color: var(--color-text-primary)">{{sc.big}}</span><span style="font-size: 14px; line-height: 20px; font-weight: 400; color: var(--color-text-secondary)">{{sc.sub}}</span></span>
               
                 <span style="display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--color-border-secondary)">
                   <span style="display: flex; margin-right: -2px; color: var(--color-fg-quaternary)"><sc-if value="{{sc.waiting}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-4" aria-hidden="true"></x-import></sc-if><sc-if value="{{sc.atCounter}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.Lock01" class="size-4" aria-hidden="true"></x-import></sc-if></span>
