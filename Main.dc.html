@@ -171,163 +171,170 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         </sc-for>
       </section>
 
-      <!-- Pickup asks to Jordan: one card per ask (specific items at one place) from someone he picks up for; opens Accept / Can't do it. -->
-      <sc-for list="{{askIn.cards}}" as="r" hint-placeholder-count="0">
-        <!-- Swipe left to hide (with Undo), like pickup requests; while hidden and unanswered the Account tab shows the dot. -->
-        <div class="pp-swipe {{r.cls}}" style="position: relative; flex: 0 0 auto">
-        <div class="pp-swipe-act" style="position: absolute; top: 1px; right: 1px; bottom: 1px; width: 120px; display: flex">
-          <button type="button" onClick="{{r.hide}}" tabIndex="-1" style="flex: 1 1 auto; border: 0; border-radius: 16px; background: var(--color-bg-primary-solid); color: #ffffff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.EyeOff" class="size-5" aria-hidden="true"></x-import>Hide</button>
-        </div>
-        <button type="button" class="row-btn pp-swipe-card" data-ppid="{{r.key}}" onClick="{{r.open}}" aria-label="{{r.aria}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; border: 0; border-radius: 16px; background: var(--color-bg-primary); box-shadow: 0 0 0 1px var(--color-border-secondary), 0 1px 2px rgba(10, 13, 18, 0.05), 0 6px 16px -6px rgba(10, 13, 18, 0.10); font: inherit; text-align: left; cursor: pointer">
-          <x-import component-from-global-scope="UntitledUI.Avatar" size="md" src="{{r.photo}}" initials="{{r.ini}}" alt=""></x-import>
-          <span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{r.name}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{r.sub}}</span></span>
-          <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
-        </button>
-        </div>
-      </sc-for>
-      <!-- Pickup requests: one card per student; the chevron opens the request sheet. -->
-      <sc-for list="{{pp.homeReqs}}" as="r" hint-placeholder-count="0">
-        <!-- Swipe left to reveal "Hide request" behind the card (iOS swipe action). -->
-        <div class="pp-swipe {{r.cls}}" style="position: relative; flex: 0 0 auto">
-        <div class="pp-swipe-act" style="position: absolute; top: 1px; right: 1px; bottom: 1px; width: 120px; display: flex">
-          <button type="button" onClick="{{r.hide}}" tabIndex="-1" style="flex: 1 1 auto; border: 0; border-radius: 16px; background: var(--color-bg-primary-solid); color: #ffffff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.EyeOff" class="size-5" aria-hidden="true"></x-import>Hide request</button>
-        </div>
-        <button type="button" class="row-btn pp-swipe-card" data-ppid="{{r.pid}}" onClick="{{r.open}}" aria-label="{{r.aria}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; border: 0; border-radius: 16px; background: var(--color-bg-primary); box-shadow: 0 0 0 1px var(--color-border-secondary), 0 1px 2px rgba(10, 13, 18, 0.05), 0 6px 16px -6px rgba(10, 13, 18, 0.10); font: inherit; text-align: left; cursor: pointer">
-          <x-import component-from-global-scope="UntitledUI.Avatar" size="md" src="{{r.photo}}" initials="{{r.ini}}" alt="{{r.name}}"></x-import>
-          <span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{r.name}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{r.sub}}</span></span>
-          <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
-        </button>
-        </div>
-      </sc-for>
-
-      <sc-if value="{{qb.show}}" hint-placeholder-val="{{false}}">
-        <button type="button" class="row-btn" onClick="{{goPickup}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; border-radius: 12px; background: var(--color-bg-brand-primary); box-shadow: 0 0 0 1px var(--color-border-brand); font: inherit; text-align: left; cursor: pointer">
-          <span class="live-dot" aria-hidden="true" style="flex: 0 0 auto; width: 10px; height: 10px; border-radius: 9999px; background: var(--color-fg-success-secondary)"></span>
-          <span style="flex: 1 1 auto; min-width: 0">
-            <span style="display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{qb.title}}</span>
-            <span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{qb.sub}}</span>
-          </span>
-          <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
-        </button>
-      </sc-if>
-
-
-      <sc-if value="{{hasSpots}}" hint-placeholder-val="{{true}}">
-        <sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
-          <sc-if value="{{c.full}}" hint-placeholder-val="{{true}}">
-            <div class="{{c.landCls}}" style="border-radius: 16px; background: {{c.bg}}; box-shadow: {{c.shadow}}; overflow: hidden">
-              <button type="button" class="row-btn" onClick="{{c.open}}" aria-label="{{c.aria}}" style="width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
-                <span style="display: flex; align-items: center; gap: 12px; width: 100%">
-                  <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{c.icon}}" color="{{c.iconColor}}" theme="light" size="md"></x-import>
-                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
-                    <sc-if value="{{c.hasEyebrow}}" hint-placeholder-val="{{false}}">
-                      <span style="display: flex; align-items: center; gap: 6px"><span class="live-dot" aria-hidden="true" style="width: 8px; height: 8px; border-radius: 9999px; background: var(--color-fg-success-secondary)"></span><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary)">{{c.eyebrow}}</span></span>
-                    </sc-if>
-                    <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{c.name}}</span>
-                    <!-- Standard hours on every mailroom card; the same line says "Closes at …" (warning) within the hour, or "Closed · Opens …". -->
-                    <sc-if value="{{c.hasHours}}" hint-placeholder-val="{{true}}"><span style="font-size: 14px; line-height: 20px; font-weight: {{c.hoursFw}}; color: {{c.hoursFg}}">{{c.hoursLine}}</span></sc-if>
-                  </span>
-                  <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
-                </span>
-                <sc-if value="{{c.hasAlert}}" hint-placeholder-val="{{false}}">
-                  <span style="display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-yellow-700)"><x-import component-from-global-scope="UntitledUI.Icons.AlertTriangle" class="size-4" aria-hidden="true"></x-import>{{c.alert}}</span>
-                </sc-if>
-                <sc-if value="{{c.active}}" hint-placeholder-val="{{false}}">
-                  <span style="display: flex; flex-direction: column; gap: 8px; width: 100%">
-                    <span><span style="display: block; font-size: {{c.bigFs}}; line-height: {{c.bigLh}}; font-weight: 600; letter-spacing: -0.01em; color: {{c.bigFg}}">{{c.big}}</span><span style="display: block; font-size: 14px; line-height: 20px; font-weight: 500; color: {{c.subFg}}">{{c.sub}}</span></span>
-                    <sc-if value="{{c.showBar}}" hint-placeholder-val="{{true}}">
-                      <x-import component-from-global-scope="UntitledUI.ProgressBar" value="{{c.pct}}" max="{{100}}" aria-label="{{c.barLabel}}" style="width: 100%; margin-top: 4px"></x-import>
-                    </sc-if>
-                    <!-- Live cards end like every card: thin line + one key-fact row (same style as the wait row). Details live in the stage's sheet. -->
-                    <span style="display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--color-border-secondary)">
-                      <span style="display: flex; margin-right: -2px; color: var(--color-fg-quaternary)">
-                        <sc-if value="{{c.factPin}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.MarkerPin01" class="size-4" aria-hidden="true"></x-import></sc-if>
-                        <sc-if value="{{c.factClock}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-4" aria-hidden="true"></x-import></sc-if>
-                        <sc-if value="{{c.factId}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.CreditCard01" class="size-4" aria-hidden="true"></x-import></sc-if>
-                      </span>
-                      <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{c.fact}}</span>
-                    </span>
-                  </span>
-                </sc-if>
-                <!-- Card layout: header · alert · first section · second section (after a thin line) · action.
-                     Each section: big line · who it's from · small gray line · bottom line (wait, booking or code chip). -->
-                <sc-if value="{{c.hasMail}}" hint-placeholder-val="{{true}}">
-                  <span style="width: 100%; display: flex; flex-direction: column">
-                    <span style="font-size: {{c.mailSize}}; line-height: {{c.mailLh}}; font-weight: 600; color: {{c.mailFg}}">{{c.readyBig}}</span>
-                    <sc-if value="{{c.hasFrom}}" hint-placeholder-val="{{true}}">
-                      <span style="font-size: 14px; line-height: 20px; font-weight: 400; color: var(--color-text-secondary)">{{c.from}}</span>
-                    </sc-if>
-                    <!-- Jordan's ask at this place sits with the items it covers: who, how many, status badge (Pending / Accepted / Declined), until the items are picked up. -->
-                    <sc-if value="{{c.hasAsk}}" hint-placeholder-val="{{false}}"><span style="display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 14px; line-height: 20px; color: var(--color-text-secondary)"><x-import component-from-global-scope="UntitledUI.Avatar" size="xs" src="{{c.askPhoto}}" initials="{{c.askIni}}" alt=""></x-import><span>{{c.askWho}}</span><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="{{c.askColor}}" size="sm">{{c.askBadge}}</x-import></span></sc-if>
-                    <!-- An accepted ask to Jordan joins this place's card (one card per place, one trip). Brand line, as for proxy pickups. -->
-                    <sc-if value="{{c.hasAlso}}" hint-placeholder-val="{{false}}">
-                      <span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary)">{{c.alsoLine}}</span>
-                    </sc-if>
-                    <sc-if value="{{c.hasProcLine}}" hint-placeholder-val="{{true}}">
-                      <span style="margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{c.procMore}}</span>
-                    </sc-if>
-                    <sc-if value="{{c.hasWaitRow}}" hint-placeholder-val="{{true}}">
-                      <span style="display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-border-secondary)"><span style="display: flex; margin-right: -2px; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-4" aria-hidden="true"></x-import></span><span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{c.waitShort}}</span><span style="font-size: 14px; line-height: 20px; color: {{c.levelFg}}">{{c.levelTxt}}</span></span>
-                    </sc-if>
-                  </span>
-                </sc-if>
-                <sc-if value="{{c.hasLock}}" hint-placeholder-val="{{true}}">
-                  <span style="width: 100%; display: flex; flex-direction: column; padding-top: {{c.lockPad}}; border-top: 1px solid {{c.lockRule}}">
-                    <sc-if value="{{c.hasLockBig}}" hint-placeholder-val="{{true}}"><span style="font-size: {{c.lockSize}}; line-height: {{c.lockLh}}; font-weight: 600; color: var(--color-text-primary)">{{c.lockBig}}</span></sc-if>
-                    <span style="font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-text-secondary)">{{c.lockFrom}}</span>
-                    <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px">
-                      <sc-for list="{{c.locks}}" as="k" hint-placeholder-count="2">
-                        <span style="display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 10px; background: var(--color-bg-secondary); box-shadow: inset 0 0 0 1px var(--color-border-secondary)"><span style="font-size: 12px; line-height: 18px; color: var(--color-text-tertiary)">{{k.locker}}</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{k.code}}</span></span>
-                      </sc-for>
-                    </span>
-                  </span>
-                </sc-if>
-              </button>
-              <sc-if value="{{c.hasAction}}" hint-placeholder-val="{{false}}">
-                <div class="fullw {{c.beatCls}}" style="padding: 0 16px 16px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{c.act}}">{{c.actLabel}}</x-import></div>
-              </sc-if>
-              <!-- Booked: a light brand strip across the bottom of the card (ticket stub). Tapping it opens the place. -->
-              <sc-if value="{{c.hasNote}}" hint-placeholder-val="{{false}}">
-                <button type="button" class="row-btn" onClick="{{c.open}}" style="width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border: 0; border-top: 1px solid var(--color-border-brand); background: var(--color-bg-brand-primary); font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary); text-align: left; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.Calendar" class="size-4" aria-hidden="true"></x-import>{{c.note}}</button>
-              </sc-if>
-            </div>
-          </sc-if>
-          <sc-if value="{{c.quiet}}" hint-placeholder-val="{{false}}">
-            <button type="button" class="row-btn" onClick="{{c.open}}" aria-label="{{c.aria}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--color-bg-secondary); font: inherit; text-align: left; cursor: pointer">
-              <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{c.icon}}" color="gray" theme="light" size="sm"></x-import>
-              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
-                <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{c.name}}</span>
-                <span style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{c.quietLine}}</span>
-              </span>
-              <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
-            </button>
-          </sc-if>
-        </sc-for>
-      </sc-if>
-      <!-- Shipping drop-off: one card per package, under the place cards (ready to collect), styled like a place card. No bar (a bar reads as distance, like On your way); the fact line turns warning under 4 h. Near Hollis Hall: You’re here · show the code. -->
-      <sc-for list="{{shipCards}}" as="sc" hint-placeholder-count="0">
-        <div class="{{sc.landCls}}" style="flex: 0 0 auto; border-radius: 16px; background: var(--color-bg-primary); box-shadow: {{sc.shadow}}; overflow: hidden">
-          <button type="button" class="row-btn" onClick="{{sc.go}}" aria-label="{{sc.aria}}" style="width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
-            <span style="display: flex; align-items: center; gap: 12px; width: 100%">
-              <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.Send01}}" color="brand" theme="light" size="md"></x-import>
-              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
-                <sc-if value="{{sc.here}}" hint-placeholder-val="{{false}}"><span style="display: flex; align-items: center; gap: 6px"><span class="live-dot" aria-hidden="true" style="width: 8px; height: 8px; border-radius: 9999px; background: var(--color-fg-success-secondary)"></span><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary)">{{sc.eyebrow}}</span></span></sc-if>
-                <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{sc.name}}</span>
-                <span style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sc.sub}}</span>
-              </span>
-              <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
-            </span>
-            <span style="display: flex; flex-direction: column; gap: 8px; width: 100%">
-              <span style="display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-brand-secondary)">{{sc.big}}</span>
-              
-              <span style="display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--color-border-secondary)">
-                <span style="display: flex; margin-right: -2px; color: var(--color-fg-quaternary)"><sc-if value="{{sc.waiting}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-4" aria-hidden="true"></x-import></sc-if><sc-if value="{{sc.atCounter}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.Lock01" class="size-4" aria-hidden="true"></x-import></sc-if></span>
-                <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: {{sc.factFg}}">{{sc.fact}}</span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sc.factSub}}</span>
-              </span>
-            </span>
+      <!-- Home to-dos, in segments so the order can change. Normal: asks to you, pickup requests, in-line strip, place cards, shipping drop-off cards. Within 0.3 mi of a place: that place’s card and (at Hollis Hall) its drop-off cards move ahead of the other place and drop-off cards as one group (asks and requests stay first), at the arrival beat; leaving restores the order. DOM order = visual order (focus and screen readers follow it). -->
+      <sc-for list="{{todo}}" as="seg" hint-placeholder-count="1">
+        <sc-if value="{{seg.ask}}" hint-placeholder-val="{{false}}">
+        <!-- Pickup asks to Jordan: one card per ask (specific items at one place) from someone he picks up for; opens Accept / Can't do it. -->
+        <sc-for list="{{seg.list}}" as="r" hint-placeholder-count="0">
+          <!-- Swipe left to hide (with Undo), like pickup requests; while hidden and unanswered the Account tab shows the dot. -->
+          <div class="pp-swipe {{r.cls}}" style="position: relative; flex: 0 0 auto">
+          <div class="pp-swipe-act" style="position: absolute; top: 1px; right: 1px; bottom: 1px; width: 120px; display: flex">
+            <button type="button" onClick="{{r.hide}}" tabIndex="-1" style="flex: 1 1 auto; border: 0; border-radius: 16px; background: var(--color-bg-primary-solid); color: #ffffff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.EyeOff" class="size-5" aria-hidden="true"></x-import>Hide</button>
+          </div>
+          <button type="button" class="row-btn pp-swipe-card" data-ppid="{{r.key}}" onClick="{{r.open}}" aria-label="{{r.aria}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; border: 0; border-radius: 16px; background: var(--color-bg-primary); box-shadow: 0 0 0 1px var(--color-border-secondary), 0 1px 2px rgba(10, 13, 18, 0.05), 0 6px 16px -6px rgba(10, 13, 18, 0.10); font: inherit; text-align: left; cursor: pointer">
+            <x-import component-from-global-scope="UntitledUI.Avatar" size="md" src="{{r.photo}}" initials="{{r.ini}}" alt=""></x-import>
+            <span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{r.name}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{r.sub}}</span></span>
+            <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
           </button>
-          <sc-if value="{{sc.here}}" hint-placeholder-val="{{false}}"><div class="fullw" style="padding: 0 16px 16px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{sc.go}}">Show code</x-import></div></sc-if>
-        </div>
+          </div>
+        </sc-for>
+        </sc-if>
+        <sc-if value="{{seg.req}}" hint-placeholder-val="{{false}}">
+        <!-- Pickup requests: one card per student; the chevron opens the request sheet. -->
+        <sc-for list="{{seg.list}}" as="r" hint-placeholder-count="0">
+          <!-- Swipe left to reveal "Hide request" behind the card (iOS swipe action). -->
+          <div class="pp-swipe {{r.cls}}" style="position: relative; flex: 0 0 auto">
+          <div class="pp-swipe-act" style="position: absolute; top: 1px; right: 1px; bottom: 1px; width: 120px; display: flex">
+            <button type="button" onClick="{{r.hide}}" tabIndex="-1" style="flex: 1 1 auto; border: 0; border-radius: 16px; background: var(--color-bg-primary-solid); color: #ffffff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.EyeOff" class="size-5" aria-hidden="true"></x-import>Hide request</button>
+          </div>
+          <button type="button" class="row-btn pp-swipe-card" data-ppid="{{r.pid}}" onClick="{{r.open}}" aria-label="{{r.aria}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; border: 0; border-radius: 16px; background: var(--color-bg-primary); box-shadow: 0 0 0 1px var(--color-border-secondary), 0 1px 2px rgba(10, 13, 18, 0.05), 0 6px 16px -6px rgba(10, 13, 18, 0.10); font: inherit; text-align: left; cursor: pointer">
+            <x-import component-from-global-scope="UntitledUI.Avatar" size="md" src="{{r.photo}}" initials="{{r.ini}}" alt="{{r.name}}"></x-import>
+            <span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{r.name}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{r.sub}}</span></span>
+            <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
+          </button>
+          </div>
+        </sc-for>
+        </sc-if>
+        <sc-if value="{{seg.qb}}" hint-placeholder-val="{{false}}">
+        <sc-if value="{{qb.show}}" hint-placeholder-val="{{false}}">
+          <button type="button" class="row-btn" onClick="{{goPickup}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; border-radius: 12px; background: var(--color-bg-brand-primary); box-shadow: 0 0 0 1px var(--color-border-brand); font: inherit; text-align: left; cursor: pointer">
+            <span class="live-dot" aria-hidden="true" style="flex: 0 0 auto; width: 10px; height: 10px; border-radius: 9999px; background: var(--color-fg-success-secondary)"></span>
+            <span style="flex: 1 1 auto; min-width: 0">
+              <span style="display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{qb.title}}</span>
+              <span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{qb.sub}}</span>
+            </span>
+            <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
+          </button>
+        </sc-if>
+        </sc-if>
+        <sc-if value="{{seg.place}}" hint-placeholder-val="{{false}}">
+        <sc-if value="{{hasSpots}}" hint-placeholder-val="{{true}}">
+          <sc-for list="{{seg.list}}" as="c" hint-placeholder-count="3">
+            <sc-if value="{{c.full}}" hint-placeholder-val="{{true}}">
+              <div data-flip="{{c.flip}}" class="{{c.landCls}}" style="border-radius: 16px; background: {{c.bg}}; box-shadow: {{c.shadow}}; overflow: hidden">
+                <button type="button" class="row-btn" onClick="{{c.open}}" aria-label="{{c.aria}}" style="width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
+                  <span style="display: flex; align-items: center; gap: 12px; width: 100%">
+                    <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{c.icon}}" color="{{c.iconColor}}" theme="light" size="md"></x-import>
+                    <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+                      <sc-if value="{{c.hasEyebrow}}" hint-placeholder-val="{{false}}">
+                        <span style="display: flex; align-items: center; gap: 6px"><span class="live-dot" aria-hidden="true" style="width: 8px; height: 8px; border-radius: 9999px; background: var(--color-fg-success-secondary)"></span><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary)">{{c.eyebrow}}</span></span>
+                      </sc-if>
+                      <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{c.name}}</span>
+                      <!-- Standard hours on every mailroom card; the same line says "Closes at …" (warning) within the hour, or "Closed · Opens …". -->
+                      <sc-if value="{{c.hasHours}}" hint-placeholder-val="{{true}}"><span style="font-size: 14px; line-height: 20px; font-weight: {{c.hoursFw}}; color: {{c.hoursFg}}">{{c.hoursLine}}</span></sc-if>
+                    </span>
+                    <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
+                  </span>
+                  <sc-if value="{{c.hasAlert}}" hint-placeholder-val="{{false}}">
+                    <span style="display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-yellow-700)"><x-import component-from-global-scope="UntitledUI.Icons.AlertTriangle" class="size-4" aria-hidden="true"></x-import>{{c.alert}}</span>
+                  </sc-if>
+                  <sc-if value="{{c.active}}" hint-placeholder-val="{{false}}">
+                    <span style="display: flex; flex-direction: column; gap: 8px; width: 100%">
+                      <span><span style="display: block; font-size: {{c.bigFs}}; line-height: {{c.bigLh}}; font-weight: 600; letter-spacing: -0.01em; color: {{c.bigFg}}">{{c.big}}</span><span style="display: block; font-size: 14px; line-height: 20px; font-weight: 500; color: {{c.subFg}}">{{c.sub}}</span></span>
+                      <sc-if value="{{c.showBar}}" hint-placeholder-val="{{true}}">
+                        <x-import component-from-global-scope="UntitledUI.ProgressBar" value="{{c.pct}}" max="{{100}}" aria-label="{{c.barLabel}}" style="width: 100%; margin-top: 4px"></x-import>
+                      </sc-if>
+                      <!-- Live cards end like every card: thin line + one key-fact row (same style as the wait row). Details live in the stage's sheet. -->
+                      <span style="display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--color-border-secondary)">
+                        <span style="display: flex; margin-right: -2px; color: var(--color-fg-quaternary)">
+                          <sc-if value="{{c.factPin}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.MarkerPin01" class="size-4" aria-hidden="true"></x-import></sc-if>
+                          <sc-if value="{{c.factClock}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-4" aria-hidden="true"></x-import></sc-if>
+                          <sc-if value="{{c.factId}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.CreditCard01" class="size-4" aria-hidden="true"></x-import></sc-if>
+                        </span>
+                        <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{c.fact}}</span>
+                      </span>
+                    </span>
+                  </sc-if>
+                  <!-- Card layout: header · alert · first section · second section (after a thin line) · action.
+                       Each section: big line · who it's from · small gray line · bottom line (wait, booking or code chip). -->
+                  <sc-if value="{{c.hasMail}}" hint-placeholder-val="{{true}}">
+                    <span style="width: 100%; display: flex; flex-direction: column">
+                      <span style="font-size: {{c.mailSize}}; line-height: {{c.mailLh}}; font-weight: 600; color: {{c.mailFg}}">{{c.readyBig}}</span>
+                      <sc-if value="{{c.hasFrom}}" hint-placeholder-val="{{true}}">
+                        <span style="font-size: 14px; line-height: 20px; font-weight: 400; color: var(--color-text-secondary)">{{c.from}}</span>
+                      </sc-if>
+                      <!-- Jordan's ask at this place sits with the items it covers: who, how many, status badge (Pending / Accepted / Declined), until the items are picked up. -->
+                      <sc-if value="{{c.hasAsk}}" hint-placeholder-val="{{false}}"><span style="display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 14px; line-height: 20px; color: var(--color-text-secondary)"><x-import component-from-global-scope="UntitledUI.Avatar" size="xs" src="{{c.askPhoto}}" initials="{{c.askIni}}" alt=""></x-import><span>{{c.askWho}}</span><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="{{c.askColor}}" size="sm">{{c.askBadge}}</x-import></span></sc-if>
+                      <!-- An accepted ask to Jordan joins this place's card (one card per place, one trip). Brand line, as for proxy pickups. -->
+                      <sc-if value="{{c.hasAlso}}" hint-placeholder-val="{{false}}">
+                        <span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary)">{{c.alsoLine}}</span>
+                      </sc-if>
+                      <sc-if value="{{c.hasProcLine}}" hint-placeholder-val="{{true}}">
+                        <span style="margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{c.procMore}}</span>
+                      </sc-if>
+                      <sc-if value="{{c.hasWaitRow}}" hint-placeholder-val="{{true}}">
+                        <span style="display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-border-secondary)"><span style="display: flex; margin-right: -2px; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-4" aria-hidden="true"></x-import></span><span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{c.waitShort}}</span><span style="font-size: 14px; line-height: 20px; color: {{c.levelFg}}">{{c.levelTxt}}</span></span>
+                      </sc-if>
+                    </span>
+                  </sc-if>
+                  <sc-if value="{{c.hasLock}}" hint-placeholder-val="{{true}}">
+                    <span style="width: 100%; display: flex; flex-direction: column; padding-top: {{c.lockPad}}; border-top: 1px solid {{c.lockRule}}">
+                      <sc-if value="{{c.hasLockBig}}" hint-placeholder-val="{{true}}"><span style="font-size: {{c.lockSize}}; line-height: {{c.lockLh}}; font-weight: 600; color: var(--color-text-primary)">{{c.lockBig}}</span></sc-if>
+                      <span style="font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-text-secondary)">{{c.lockFrom}}</span>
+                      <!-- No locker codes on Home (anyone can see a phone's Home screen): the earliest deadline in the same fact row as the wait line. Codes live in each item's details. -->
+                      <span style="display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-border-secondary)"><span style="display: flex; margin-right: -2px; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-4" aria-hidden="true"></x-import></span><span style="font-size: 16px; line-height: 24px; font-weight: 600; color: {{c.lockByFg}}">{{c.lockBy}}</span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Tap for codes</span></span>
+                    </span>
+                  </sc-if>
+                </button>
+                <sc-if value="{{c.hasAction}}" hint-placeholder-val="{{false}}">
+                  <div class="fullw {{c.beatCls}}" style="padding: 0 16px 16px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{c.act}}">{{c.actLabel}}</x-import></div>
+                </sc-if>
+                <!-- Booked: a light brand strip across the bottom of the card (ticket stub). Tapping it opens the place. -->
+                <sc-if value="{{c.hasNote}}" hint-placeholder-val="{{false}}">
+                  <button type="button" class="row-btn" onClick="{{c.open}}" style="width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border: 0; border-top: 1px solid var(--color-border-brand); background: var(--color-bg-brand-primary); font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary); text-align: left; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.Calendar" class="size-4" aria-hidden="true"></x-import>{{c.note}}</button>
+                </sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{c.quiet}}" hint-placeholder-val="{{false}}">
+              <button type="button" data-flip="{{c.flip}}" class="row-btn" onClick="{{c.open}}" aria-label="{{c.aria}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--color-bg-secondary); font: inherit; text-align: left; cursor: pointer">
+                <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{c.icon}}" color="gray" theme="light" size="sm"></x-import>
+                <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+                  <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{c.name}}</span>
+                  <span style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{c.quietLine}}</span>
+                </span>
+                <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
+              </button>
+            </sc-if>
+          </sc-for>
+        </sc-if>
+        </sc-if>
+        <sc-if value="{{seg.ship}}" hint-placeholder-val="{{false}}">
+        <!-- Shipping drop-off: one card per package, under the place cards (ready to collect), styled like a place card. No bar (a bar reads as distance, like On your way); the fact line turns warning under 4 h. Near Hollis Hall: You’re here · show the code. -->
+        <sc-for list="{{seg.list}}" as="sc" hint-placeholder-count="0">
+          <div data-flip="{{sc.flip}}" class="{{sc.landCls}}" style="flex: 0 0 auto; border-radius: 16px; background: var(--color-bg-primary); box-shadow: {{sc.shadow}}; overflow: hidden">
+            <button type="button" class="row-btn" onClick="{{sc.go}}" aria-label="{{sc.aria}}" style="width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
+              <span style="display: flex; align-items: center; gap: 12px; width: 100%">
+                <x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.Send01}}" color="brand" theme="light" size="md"></x-import>
+                <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+                  <sc-if value="{{sc.here}}" hint-placeholder-val="{{false}}"><span style="display: flex; align-items: center; gap: 6px"><span class="live-dot" aria-hidden="true" style="width: 8px; height: 8px; border-radius: 9999px; background: var(--color-fg-success-secondary)"></span><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary)">{{sc.eyebrow}}</span></span></sc-if>
+                  <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary)">{{sc.name}}</span>
+                  <span style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sc.sub}}</span>
+                </span>
+                <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
+              </span>
+              <span style="display: flex; flex-direction: column; gap: 8px; width: 100%">
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-brand-secondary)">{{sc.big}}</span>
+              
+                <span style="display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--color-border-secondary)">
+                  <span style="display: flex; margin-right: -2px; color: var(--color-fg-quaternary)"><sc-if value="{{sc.waiting}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Clock" class="size-4" aria-hidden="true"></x-import></sc-if><sc-if value="{{sc.atCounter}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.Lock01" class="size-4" aria-hidden="true"></x-import></sc-if></span>
+                  <span style="font-size: 16px; line-height: 24px; font-weight: 600; color: {{sc.factFg}}">{{sc.fact}}</span><span style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{sc.factSub}}</span>
+                </span>
+              </span>
+            </button>
+            <sc-if value="{{sc.here}}" hint-placeholder-val="{{false}}"><div class="fullw" style="padding: 0 16px 16px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{sc.go}}">Show code</x-import></div></sc-if>
+          </div>
+        </sc-for>
+        </sc-if>
       </sc-for>
 
       <!-- Order action card: only when an order needs the student (here: a print proof to approve). Same shape as a place card. Shop isn't part of this prototype. -->
@@ -2326,6 +2333,29 @@ class Component extends DCLogic {
     return all;
   }
   // Packages of people the student picks up for (accepted requests), at a pickup place. Prototype: Priya has one at Hollis Hall.
+  // Home reorder motion (FLIP): read card positions before the new order paints, then slide each card from its old spot
+  // (280 ms, iOS ease, same as sheets). Arriving: the landing beat starts once the cards land. Only when Home is on screen; none with reduced motion.
+  flipHome(arriving) {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    const st = this.state; if (st.tab !== 'home' || (st.stack || []).length || st.sheet || st.ship) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const before = {}; document.querySelectorAll('[data-flip]').forEach((el) => { before[el.getAttribute('data-flip')] = el.getBoundingClientRect().top; });
+    const play = () => document.querySelectorAll('[data-flip]').forEach((el) => {
+      const k = el.getAttribute('data-flip'); if (!(k in before)) return; const dy = before[k] - el.getBoundingClientRect().top; if (Math.abs(dy) < 1) return;
+      el.style.transition = 'none'; el.style.transform = 'translateY(' + dy + 'px)'; el.style.position = 'relative'; el.style.zIndex = '1';
+      if (arriving) el.style.animationDelay = '280ms';
+      el.getBoundingClientRect();
+      el.style.transition = 'transform 280ms cubic-bezier(0.32, 0.72, 0, 1)'; el.style.transform = '';
+      setTimeout(() => { el.style.transition = ''; el.style.position = ''; el.style.zIndex = ''; }, 320);
+      setTimeout(() => { el.style.animationDelay = ''; }, 2000); });
+    (window.requestAnimationFrame || ((f) => setTimeout(f, 0)))(play);
+  }
+  installTouchTrack() {
+    if (this._touchTrack || typeof document === 'undefined' || !document.addEventListener) return; this._touchTrack = true;
+    document.addEventListener('pointerdown', () => { this._touching = true; }, true);
+    const up = () => { if (!this._touching) return; this._touching = false; if (this._orderWait) { this._orderWait = false; this.setState({}); } };
+    document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+  }
   // Second pickup location (Simulate › Add second pickup location): Baker Hall mailroom with 2 ready items. Hidden by default.
   bakerItems() {
     return [
@@ -2812,6 +2842,7 @@ class Component extends DCLogic {
   push(v, id) { this.navLater(() => this.setState({ stack: this.state.stack.concat([{ v, id }]), sheet: null, protoOpen: false })); }
 
   renderVals() {
+    this.installTouchTrack();
     const U = window.UntitledUI || {};
     const ic = U.Icons || {};
     const st = this.state;
@@ -3017,7 +3048,7 @@ class Component extends DCLogic {
         hasMail: mailShown,
         hasFrom: ready.length > 0, mailSize: ready.length ? '20px' : '18px', mailLh: ready.length ? '30px' : '28px',
         mailFg: ready.length ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)',
-        hasLockBig: lock.length > 0, lockFrom: names(lock), lockBig: lock.length === 1 ? '1 ready in a locker' : lock.length + ' ready in lockers',
+        hasLockBig: lock.length > 0, lockFrom: names(lock), lockBy: lock.length ? (() => { const u = (lock.find((i) => i.dueToday) || lock[0]).until || ''; return 'Pick up by ' + (/^today /i.test(u) ? u.replace(/^today /i, '') + ' today' : u); })() : '', lockByFg: lock.some((i) => i.dueToday) ? 'var(--color-yellow-700)' : 'var(--color-text-primary)', lockBig: lock.length === 1 ? '1 ready in a locker' : lock.length + ' ready in lockers',
         lockSize: !!stage || (!!s.mailroom && ready.length > 0) ? '18px' : '20px', lockLh: !!stage || (!!s.mailroom && ready.length > 0) ? '28px' : '30px',
         hasLock: lock.length > 0, lockPad: lockSecond ? '12px' : '0', lockRule: lockSecond ? 'var(--color-border-secondary)' : 'transparent',
         locks: lock.map((i, ix) => ({ gap: ix === 0 ? '0' : '12px', sub: i.from + ' · until ' + i.until, locker: 'Locker ' + i.locker, code: i.code })),
@@ -4390,6 +4421,21 @@ class Component extends DCLogic {
       openBookedSpot: () => { if (bkg) this.setState({ tab: 'home', stack: [{ v: 'spot', id: bkg.spot }] }); },
       clearDone: () => this.setState({ done: null, stack: [], sheet: null }),
       dead: () => this.showToast('Not part of this prototype', 'neutral'),
+      // Home to-do segments (see the markup comment). Here = the place Jordan is within 0.3 mi of.
+      todo: (() => { const segs = [];
+        // Which place leads: follows the real distance, but never changes under a finger (waits for pointerup); the move animates (flipHome).
+        const nearNow = nearK === 'near' ? baseSid : null;
+        if (this._orderHere === undefined) this._orderHere = nearNow;
+        if (this._orderHere !== nearNow && this._touching) this._orderWait = true;
+        if (this._orderHere !== nearNow && !this._touching) { const arriving = !!nearNow; this._orderHere = nearNow; this.flipHome(arriving); }
+        const hereSid = this._orderHere;
+        cards.forEach((c, i) => { c.flip = 'p-' + sidsWithStuff[i]; }); shipCards.forEach((c) => { c.flip = 's-' + c.key; });
+        const hereCards = hereSid ? cards.filter((c, i) => sidsWithStuff[i] === hereSid) : [], restCards = hereSid ? cards.filter((c, i) => sidsWithStuff[i] !== hereSid) : cards;
+        const shipHere = hereSid === 'hollis', hereShip = shipHere ? shipCards : [], restShip = shipHere ? [] : shipCards;
+        const add = (k, list) => { if (k === 'qb' ? qb.show : list.length) segs.push({ ask: k === 'ask', req: k === 'req', qb: k === 'qb', place: k === 'place', ship: k === 'ship', list: list || [] }); };
+        // Asks and pickup requests always lead; near a place, only the place and drop-off cards reorder.
+        add('ask', askIn.cards || []); add('req', pp.homeReqs || []); add('qb');
+        add('place', hereCards); add('ship', hereShip); add('place', restCards); add('ship', restShip); return segs; })(),
       qb, urgent, cards, cardsFirst: cards.slice(0, 1), cardsRest: cards.slice(1), hasSpots: cards.length > 0, noSpots: cards.length === 0,
       filters, list, pk, bk, bar, sp, lk, it, bz, ci, lv, nt,
       sh: { pickup: !!ciSpot, checkedin: st.sheet === 'checkedin' && (!!q || !!st.arrived), onway: st.sheet === 'onway' && !!hdg && !q, called: st.sheet === 'called' && !!q && q.state === 'called', activity: st.sheet === 'activity' && view === 'item', notes: st.sheet === 'notes' && view === 'item', done: st.sheet === 'done' && !q && !!st.done, leave: st.sheet === 'leave' && !!q },
