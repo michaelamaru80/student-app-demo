@@ -40,6 +40,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
 .proto *{font-family:inherit !important;letter-spacing:0 !important;font-size:11px !important;line-height:16px !important;border-color:#3C3C3C !important}
 .proto *:not([role=radio]):not([role=switch]){color:#CCCCCC !important;background-color:transparent !important;box-shadow:none !important;border-radius:2px !important}
 .proto div[style*="font-weight: 600"],.proto span[style*="font-weight: 600"]{color:#FFFFFF !important;text-transform:lowercase !important}
+.proto .proto-h:not([role=radio]):not([role=switch]){color:#4AF626 !important}
 .proto .uu-btn{border:1px solid #555555 !important;height:auto !important;min-height:22px !important;padding:3px 8px !important;white-space:normal !important;text-align:left !important;cursor:pointer}
 .proto .uu-btn:hover{background-color:#2D2D2D !important}
 .proto .uu-btn[aria-pressed=true]{border-color:#0E7AFE !important;color:#FFFFFF !important}
@@ -2147,11 +2148,11 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         </sc-for>
       </div>
       <sc-if value="{{proto.tabCtl}}" hint-placeholder-val="{{true}}">
-        <span>Jordan</span>
+        <span class="proto-h">User location · {{proto.who}}</span>
         <sc-for list="{{proto.near}}" as="b" hint-placeholder-count="4">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>In line</span>
+        <span class="proto-h">In line</span>
         <sc-if value="{{proto.inLine}}" hint-placeholder-val="{{false}}">
           <sc-for list="{{proto.line}}" as="b" hint-placeholder-count="3">
             <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" disabled="{{b.off}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
@@ -2160,82 +2161,82 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         <sc-if value="{{proto.notInLine}}" hint-placeholder-val="{{true}}">
           <span style="color: #8A8A8A">Check in first to use these</span>
         </sc-if>
-        <span>New mail</span>
+        <span class="proto-h">New mail</span>
         <sc-for list="{{proto.mailNew}}" as="b" hint-placeholder-count="2">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" disabled="{{b.off}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>What's waiting</span>
+        <span class="proto-h">What's waiting</span>
         <sc-for list="{{proto.data}}" as="b" hint-placeholder-count="3">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Mailrooms right now</span>
+        <span class="proto-h">Mailrooms right now</span>
         <sc-for list="{{proto.mailOpen}}" as="b" hint-placeholder-count="3">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Shop</span>
+        <span class="proto-h">Shop</span>
         <sc-for list="{{proto.shop}}" as="b" hint-placeholder-count="2">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" disabled="{{b.off}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Booking</span>
+        <span class="proto-h">Booking</span>
         <sc-for list="{{proto.book}}" as="b" hint-placeholder-count="2">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Pickup people</span>
+        <span class="proto-h">Pickup people</span>
         <sc-for list="{{proto.pp}}" as="b" hint-placeholder-count="3">
           <button type="button" class="uu-btn" data-tip="{{b.tip}}" disabled="{{b.off}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Away</span>
+        <span class="proto-h">Away</span>
         <button type="button" class="uu-btn" data-tip="Jordan is away from today to Tue, Oct 27: packages headed to a locker are held at the window. Tap again to turn Away off." onClick="{{proto.awayGo}}" style="background: none">{{proto.awayLabel}}</button>
-        <span>Shipping</span>
+        <span class="proto-h">Shipping</span>
         <sc-for list="{{proto.ship}}" as="b" hint-placeholder-count="6">
           <button type="button" class="uu-btn" data-tip="{{b.tip}}" disabled="{{b.off}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Pickup asks</span>
+        <span class="proto-h">Pickup asks</span>
         <sc-for list="{{proto.asks}}" as="b" hint-placeholder-count="4">
           <button type="button" class="uu-btn" data-tip="{{b.tip}}" disabled="{{b.off}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Location permission</span>
+        <span class="proto-h">Location permission</span>
         <sc-for list="{{proto.perm}}" as="b" hint-placeholder-count="2">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Student name (layout test)</span>
+        <span class="proto-h">Student name (layout test)</span>
         <sc-for list="{{proto.names}}" as="b" hint-placeholder-count="2">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
         <button type="button" class="uu-btn" data-tip="Back to the start: Home, all spots, 1.2 mi from Hollis Hall, no booking, not headed anywhere, default school color and logo." onClick="{{proto.reset}}" style="background: none; margin-top: 8px">Reset prototype</button>
       </sc-if>
       <sc-if value="{{proto.tabSchool}}" hint-placeholder-val="{{false}}">
-        <span>School color</span>
+        <span class="proto-h">School color</span>
         <sc-for list="{{proto.colors}}" as="b" hint-placeholder-count="9">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Logo</span>
+        <span class="proto-h">Logo</span>
         <sc-for list="{{proto.logo}}" as="b" hint-placeholder-count="2">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Mailroom hours</span>
+        <span class="proto-h">Mailroom hours</span>
         <sc-for list="{{proto.hours}}" as="b" hint-placeholder-count="2">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Booking window (schedule pickup)</span>
+        <span class="proto-h">Booking window (schedule pickup)</span>
         <sc-for list="{{proto.win}}" as="b" hint-placeholder-count="3">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
-        <span>Lockers (unconfirmed)</span>
+        <span class="proto-h">Lockers (unconfirmed)</span>
         <sc-for list="{{proto.lockers}}" as="b" hint-placeholder-count="2">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
         <button type="button" class="uu-btn" data-tip="Back to the start: Home, all spots, 1.2 mi from Hollis Hall, no booking, not headed anywhere, default school color and logo." onClick="{{proto.reset}}" style="background: none; margin-top: 8px">Reset prototype</button>
       </sc-if>
       <sc-if value="{{proto.tabCp}}" hint-placeholder-val="{{false}}">
-        <span>Jump to a moment (starts clean)</span>
+        <span class="proto-h">Jump to a moment (starts clean)</span>
         <sc-for list="{{proto.cps}}" as="b" hint-placeholder-count="12">
           <button type="button" class="uu-btn" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
         <button type="button" class="uu-btn" data-tip="Back to the start: Home, all spots, 1.2 mi from Hollis Hall, no booking, not headed anywhere, default school color and logo." onClick="{{proto.reset}}" style="background: none; margin-top: 8px">Reset prototype</button>
       </sc-if>
       <sc-if value="{{proto.tabErr}}" hint-placeholder-val="{{false}}">
-        <span>Errors the app handles (starts clean)</span>
+        <span class="proto-h">Errors the app handles (starts clean)</span>
         <sc-for list="{{proto.errs}}" as="b" hint-placeholder-count="2">
           <button type="button" class="uu-btn" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
         </sc-for>
@@ -4024,6 +4025,8 @@ class Component extends DCLogic {
     const procAll = items.filter((i) => i.status === 'processing').length;
     const band = {
       greeting: 'Good afternoon, ' + me.first,
+      // Booklet proof card on Home (below the drop-off cards): shows while School offers Shop is on. Shop isn't part of this prototype.
+      proof: !st.noOrder, openOrder: () => this.showToast('Not part of this prototype', 'neutral'),
       // Band cards: one per Deliveries item due today (perishable ready, locker code expiring); Shop when an order waits on the student.
       cards: (() => { const out = [];
         const due = items.filter((i) => (i.status === 'ready' && i.perishable) || (i.status === 'locker' && i.dueToday));
@@ -4295,6 +4298,7 @@ class Component extends DCLogic {
     const BOOK = [['none', 'No booking', 'Jordan has not booked a time'], ['now', 'Booked window is now', 'Booked today 12–1 PM; arriving now is on time']];
     const bookKey = !bkg ? 'none' : bkg.now ? 'now' : 'later';
     const proto = {
+      who: me.full, // heading of the location section: which student the buttons move (follows Customize › Student name)
       open: st.protoOpen, toggle: () => this.setState({ protoOpen: !st.protoOpen }),
       tabs: [['controls', 'Controls'], ['checkpoints', 'Checkpoints'], ['errors', 'Errors'], ['school', 'Customize']].map(([k, l]) => ({ label: l, on: (st.simTab || 'controls') === k, cls: (st.simTab || 'controls') === k ? 'proto-tab on' : 'proto-tab', go: () => this.setState({ simTab: k }) })),
       pp: [
