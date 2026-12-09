@@ -1416,7 +1416,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             <div style="font-size: 18px; line-height: 28px; font-weight: 600; color: var(--color-text-primary)">Check in automatically</div>
             <div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">We use your location only while you’re on your way, to let you know when you’re there. Choose “Always” when your phone asks.</div>
           </div>
-          <div class="fullw" style="margin-top: auto"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{ps.permOk}}">Continue</x-import></div>
+          <div class="um-sheet-footer"><div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{ps.permOk}}">Continue</x-import></div></div>
         </sc-if>
 
         <!-- Step 3: checking location -->
@@ -1438,7 +1438,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
               <div style="font-size: 14px; line-height: 20px; color: var(--color-yellow-700)">Location is on only while you use the app. Keep it open on the way, or check in at the kiosk.</div>
             </sc-if>
           </div>
-          <div class="fullw" style="margin-top: auto"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{ps.done}}">Got it</x-import></div>
+          <div class="um-sheet-footer"><div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{ps.done}}">Got it</x-import></div></div>
         </sc-if>
 
         <!-- Step 4b: location off -->
@@ -1449,7 +1449,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             <div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Turn on location so we can tell you when you get to {{ci.spotShort}}, or check in at the kiosk.</div>
           </div>
           <!-- Account has no location settings (alerts are automatic), so this is the way to iPhone Settings. -->
-          <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+          <div class="um-sheet-footer">
             <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{ac.openSettings}}">Open Settings</x-import></div>
             <div style="display: flex; justify-content: center"><x-import component-from-global-scope="UntitledUI.Button" color="tertiary" size="lg" on-press="{{closeSheet}}">OK</x-import></div>
           </div>
@@ -1502,7 +1502,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             </div>
           </sc-for>
         </div>
-        <div class="fullw" style="margin-top: auto"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{clearDone}}">Done</x-import></div>
+        <div class="um-sheet-footer"><div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{clearDone}}">Done</x-import></div></div>
       </div>
     </x-import>
   </sc-if>
@@ -1542,7 +1542,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         </div>
         <div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">If you don’t arrive by {{hd.closes}}, we’ll cancel this and let you know.</div>
       </div>
-        <div style="flex: 0 0 auto; padding: 16px 20px 22px; display: flex; flex-direction: column; gap: 12px; background: var(--color-bg-primary); border-top: 1px solid var(--color-border-secondary)">
+        <div class="um-sheet-footer">
           <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" icon-leading="{{ic.NavigationPointer01}}" on-press="{{hd.directions}}">Directions</x-import></div>
           <div style="display: flex; justify-content: center"><x-import component-from-global-scope="UntitledUI.Button" color="tertiary-destructive" size="lg" on-press="{{cancelHeading}}">I’m not going now</x-import></div>
         </div>
@@ -1802,7 +1802,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             </div>
           </sc-for>
         </section>
-        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: auto">
+        <div class="um-sheet-footer">
           <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{askIn.accept}}">Accept</x-import></div>
           <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" on-press="{{askIn.decline}}">Decline</x-import></div>
         </div>
@@ -1878,7 +1878,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         <div class="pp-cal" style="margin: 0 -20px">
           <x-import component-from-global-scope="UntitledUI.RangeCalendar" aria-label="{{pp.datesTitle}}" is-read-only="{{true}}" value="{{pp.calValue}}" min-value="{{pp.calMin}}" focused-value="{{pp.calFocus}}" on-focus-change="{{pp.calFocusSet}}"></x-import>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: auto">
+        <div class="um-sheet-footer">
           <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" is-disabled="{{pp.datesDoneOff}}" on-press="{{pp.datesDone}}">Done</x-import></div>
           <sc-if value="{{pp.dates2Show}}" hint-placeholder-val="{{true}}">
             <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" on-press="{{pp.datesOpen}}">{{pp.dates2Label}}</x-import></div>
@@ -1913,7 +1913,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             </div>
           </sc-for>
         </section>
-        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: auto">
+        <div class="um-sheet-footer">
           <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" on-press="{{pp.accept}}">Accept</x-import></div>
           <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" on-press="{{pp.decline}}">Decline</x-import></div>
         </div>
@@ -1979,7 +1979,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
     <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="Profile photo" full="{{true}}" top="{{422}}" z-index="{{60}}" on-close="{{closeSheet}}">
       <div style="min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding-bottom: 34px; font-family: Inter, sans-serif">
         <div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Mailroom staff see this photo when you pick up, so use a clear photo of your face.</div>
-        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: auto">
+        <div class="um-sheet-footer">
           <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary" size="lg" icon-leading="{{ic.Camera01}}" on-press="{{ac.takePhoto}}">Take a photo</x-import></div>
           <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" icon-leading="{{ic.Image01}}" on-press="{{ac.takePhoto}}">Choose from library</x-import></div>
           <sc-if value="{{ac.hasPhoto}}" hint-placeholder-val="{{true}}">
@@ -2086,7 +2086,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
     <x-import component-from-global-scope="UntitledMobile.BottomSheet" title="Leave the line?" full="{{true}}" top="{{422}}" z-index="{{60}}" on-close="{{closeSheet}}">
       <div style="min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding-bottom: 34px; font-family: Inter, sans-serif">
         <div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{lv.text}}</div>
-        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: auto">
+        <div class="um-sheet-footer">
           <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="primary-destructive" size="lg" on-press="{{leaveQueue}}">Leave the line</x-import></div>
           <div class="fullw"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" on-press="{{closeSheet}}">Stay in line</x-import></div>
         </div>
