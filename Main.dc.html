@@ -3439,7 +3439,7 @@ class Component extends DCLogic {
       const whoFirst = (ids) => this.setState({ heading: null, arrived: { spot: sid, ids, onTime: !!(bkg && bkg.spot === sid && bkg.now), startDist: st.dist }, arrStep: 'who', arrWho: this.askWho(sid), arrSkip: this.askSkip(sid), arrWarn: false, skip: {}, sheet: 'checkedin', ticketAgain: false });
       const doCheckin = () => (this.othersAt(sid).length ? whoFirst(selIds) : this.setState({ heading: { spot: sid, ids: selIds, started: '', startDist: st.dist }, skip: {} }, () => this.enterLine(false)));
       const doBkCheckin = () => (this.othersAt(sid).length ? whoFirst(bIds) : this.setState({ heading: { spot: sid, ids: bIds, started: '', startDist: st.dist }, skip: {} }, () => this.enterLine(false)));
-      const headBooked = () => this.setState({ sheet: 'pickup', pspot: sid, pmode: 'pickup', skip: bkSkip, selWarn: false, pstep: st.permAsked ? 'locating' : 'perm' }, () => { if (st.permAsked) this.startLocating(sid); });
+      const headBooked = () => this.setState({ sheet: 'pickup', pspot: sid, pmode: 'pickup', skip: bkSkip, selWarn: false, pstep: 'locating', permAsked: true }, () => this.startLocating(sid));
       if (!reason && bkNote) reason = bkNote;
       sp = {
         hasAlert: urgentOf(sid).length > 0, alertText: bannerOf(urgentOf(sid)),
@@ -3494,7 +3494,7 @@ class Component extends DCLogic {
         showPickup: !here && !headHere && ready.length > 0 && !editing && !(s.mailroom && hoursSt === 'closed'), pickupOff: !!q || !!hdg, heading: headHere,
         pickupLabel: locked ? (!q && !hdg && near ? 'Check in · ' + plural(bIds.length, 'item') : 'I’m headed there now') : (!q && !hdg && near ? 'Check in' : 'Pick up now') + (selN ? ' · ' + plural(selN, 'item') : ''),
         // Everything here was asked of someone else: nothing ticked, so the button asks Jordan to tick what he'll collect himself.
-        pickupGo: !locked && selN === 0 ? () => { this.setState({ selWarn: true }); clearTimeout(this._selT); this._selT = setTimeout(() => this.setState({ selWarn: false }), 2500); } : locked ? (!q && !hdg && near ? doBkCheckin : headBooked) : !q && !hdg && near ? doCheckin : () => this.setState({ sheet: 'pickup', pspot: sid, pmode: 'pickup', selWarn: false, pstep: st.permAsked ? 'locating' : 'perm' }, () => { if (st.permAsked) this.startLocating(sid); }), // No chooser: the footer already offers Schedule pickup
+        pickupGo: !locked && selN === 0 ? () => { this.setState({ selWarn: true }); clearTimeout(this._selT); this._selT = setTimeout(() => this.setState({ selWarn: false }), 2500); } : locked ? (!q && !hdg && near ? doBkCheckin : headBooked) : !q && !hdg && near ? doCheckin : () => this.setState({ sheet: 'pickup', pspot: sid, pmode: 'pickup', selWarn: false, pstep: 'locating', permAsked: true }, () => this.startLocating(sid)), // No chooser: the footer already offers Schedule pickup
         hasReason: !!reason || (s.mailroom && hoursSt === 'closed' && ready.length > 0), reason: s.mailroom && hoursSt === 'closed' && ready.length > 0 ? 'Closed now. Opens ' + (HRS[sid] || {}).open + ' tomorrow.' : reason,
         busyLabel: bkg && bkg.spot === sid ? 'Change booked time' : 'Schedule pickup',
         busyTert: false, busyFull: !editing,
@@ -3814,7 +3814,7 @@ class Component extends DCLogic {
         title: TITLES[step] || 'Pick up', full: step === 'items',
         choose: step === 'choose', items: step === 'items', perm: step === 'perm', locating: step === 'locating', heading: step === 'heading', off: step === 'off',
         usingOnly: st.perm === 'using',
-        goNow: () => { if (!st.permAsked) this.setState({ pstep: 'perm' }); else startLocating(); },
+        goNow: () => { this.setState({ permAsked: true }); startLocating(); }, // No location note: straight to locating (check-in is never automatic)
         goSchedule: () => {
           const mine = bkg && bkg.spot === ciSpot ? bkg : null;
           this.setState({ sheet: null, stack: [{ v: 'spot', id: ciSpot }, { v: 'busy', id: ciSpot }], busyDay: mine ? mine.day : 'thu', busyHour: mine ? mine.hour : 6 });
@@ -3825,7 +3825,7 @@ class Component extends DCLogic {
             this.setState({ heading: { spot: ciSpot, ids, started: '', startDist: st.dist }, skip: {} }, () => this.enterLine(false));
             return;
           }
-          if (!st.permAsked) this.setState({ pstep: 'perm' }); else startLocating();
+          this.setState({ permAsked: true }); startLocating();
         },
         permOk: startLocating,
         done: () => this.setState({ sheet: null, stack: [], landAt: Date.now(), landSpot: ciSpot })
@@ -4274,20 +4274,19 @@ class Component extends DCLogic {
     const CHECKPOINTS = [
       ['c1', '1 · Start on Home', 'Back to the beginning: Home with items at Hollis Hall and West Quad, 1.2 mi from Hollis Hall, nothing booked'],
       ['c2', '2 · Hollis Hall details', 'The page you get by tapping the Hollis Hall card: 3 ready, 2 being processed'],
-      ['c4', '3 · Allow location', 'Pick up sheet on the location permission step'],
-      ['c5', '4 · Headed there', "Pick up sheet on You're all set, 0.8 mi away"],
-      ['c6', '5 · Arrived at pickup location', "Within 0.3 mi of Hollis Hall, not headed there: Check in pulses and the You're near toast shows"],
-      ['c7', '6 · Arrived, check in', "Headed to Hollis Hall and just crossed 0.3 mi: the arrival sheet with the wait, people in line and Check in"],
-      ['c7b', '7 · Checked in', "You're checked in sheet: ticket A118, #6 in line"],
-      ['c8', '8 · Your turn', 'Called to Window 2, Home shows your turn'],
-      ['c9', '9 · Just picked up', 'Pickup complete at Window 2; items moved to Picked up'],
-      ['c10', '10 · Schedule a pickup', 'Schedule pickup for Hollis Hall, Thu selected'],
-      ['c11', '11 · Booked', 'Home with the Booked · Thu, Oct 22 · 4–5 PM strip on Hollis Hall'],
-      ['c12', '12 · Get a locker item', "Item details for Mom's box with locker 14B and its code"],
-      ['c13', '13 · Add a student', 'Add a student with mei.lin@northbridge.edu typed: the match shows, ready to send'],
-      ['c14', '14 · Add someone else', 'Add someone else with maria.lopez@gmail.com and Maria Lopez typed, starting now until Fri, Dec 18'],
-      ['c15', '15 · Answer a pickup request', 'Home with Grace Kim’s request card and its sheet open'],
-      ['c16', '16 · Picked up for you', 'Item details for Lisa Park’s package, which Sam Chen picked up for Jordan today (Jordan had asked him)']
+      ['c5', '3 · Headed there', "Pick up sheet on You're all set, 0.8 mi away"],
+      ['c6', '4 · Arrived at pickup location', "Within 0.3 mi of Hollis Hall, not headed there: Check in pulses and the You're near toast shows"],
+      ['c7', '5 · Arrived, check in', "Headed to Hollis Hall and just crossed 0.3 mi: the arrival sheet with the wait, people in line and Check in"],
+      ['c7b', '6 · Checked in', "You're checked in sheet: ticket A118, #6 in line"],
+      ['c8', '7 · Your turn', 'Called to Window 2, Home shows your turn'],
+      ['c9', '8 · Just picked up', 'Pickup complete at Window 2; items moved to Picked up'],
+      ['c10', '9 · Schedule a pickup', 'Schedule pickup for Hollis Hall, Thu selected'],
+      ['c11', '10 · Booked', 'Home with the Booked · Thu, Oct 22 · 4–5 PM strip on Hollis Hall'],
+      ['c12', '11 · Get a locker item', "Item details for Mom's box with locker 14B and its code"],
+      ['c13', '12 · Add a student', 'Add a student with mei.lin@northbridge.edu typed: the match shows, ready to send'],
+      ['c14', '13 · Add someone else', 'Add someone else with maria.lopez@gmail.com and Maria Lopez typed, starting now until Fri, Dec 18'],
+      ['c15', '14 · Answer a pickup request', 'Home with Grace Kim’s request card and its sheet open'],
+      ['c16', '15 · Picked up for you', 'Item details for Lisa Park’s package, which Sam Chen picked up for Jordan today (Jordan had asked him)']
     ];
     const ERRORS = [
       ['e1', '1 · Keep one item selected', 'Hollis Hall page with one item left checked, after trying to uncheck it'],
@@ -4443,7 +4442,7 @@ class Component extends DCLogic {
       filters, list, pk, bk, bar, sp, lk, it, bz, ci, lv, nt,
       sh: { pickup: !!ciSpot, checkedin: st.sheet === 'checkedin' && (!!q || !!st.arrived), onway: st.sheet === 'onway' && !!hdg && !q, called: st.sheet === 'called' && !!q && q.state === 'called', activity: st.sheet === 'activity' && view === 'item', notes: st.sheet === 'notes' && view === 'item', done: st.sheet === 'done' && !q && !!st.done, leave: st.sheet === 'leave' && !!q },
       ps, hd,
-      openPickup: () => this.setState({ sheet: 'pickup', pspot: sid, pmode: 'pickup', skip: this.askSkip(sid), selWarn: false, pstep: st.permAsked ? 'locating' : 'perm' }, () => { if (st.permAsked) this.startLocating(sid); }),
+      openPickup: () => this.setState({ sheet: 'pickup', pspot: sid, pmode: 'pickup', skip: this.askSkip(sid), selWarn: false, pstep: 'locating', permAsked: true }, () => this.startLocating(sid)),
       headedFromBooking: () => { if (bkg) this.setState({ stack: [{ v: 'spot', id: bkg.spot }], sheet: 'pickup', pstep: 'items', pspot: bkg.spot, pmode: 'pickup', skip: {}, selWarn: false }); },
       cancelHeading: () => { this.setState({ heading: null, stack: [], sheet: null }); this.showToast("Got it. We won't check you in.", 'neutral'); },
       notice: { show: !!st.notice, title: st.notice ? st.notice.title : '', body: st.notice ? st.notice.body : '', open: () => { clearTimeout(this._noticeT); if (st.notice && st.notice.kind === 'ship') { const id = st.notice.req, rq0 = (st.reqs || []).find((x) => x.id === id), v = rq0 && (rq0.status === 'waiting' || rq0.status === 'counter') ? 'req' : 'item'; this.setState({ notice: null, sheet: null, ship: null, stack: [{ v, id }], reqIx: 0 }); return; } if (st.notice && st.notice.kind === 'near') this.setState({ notice: null, sheet: null, stack: [{ v: 'spot', id: st.notice.spot }] }); else this.setState({ notice: null, sheet: 'checkedin', ticketAgain: false, stack: [] }); } },
