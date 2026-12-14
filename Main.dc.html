@@ -1687,22 +1687,14 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
       <div style="display: flex; flex-direction: column; font-family: Inter, sans-serif">
         <!-- From ⋮ (nothing checked), Ship a package sits first, apart from the item actions. -->
         <sc-if value="{{mi.sendRow}}" hint-placeholder-val="{{false}}">
-          <button type="button" class="row-btn" onClick="{{mi.sendGo}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
-            <span aria-hidden="true" style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Send01" class="size-5"></x-import></span>
-            <span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">Ship a package</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">Start it here, then bring it to the window</span></span>
-            <span aria-hidden="true" style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5"></x-import></span>
-          </button>
+          <x-import component-from-global-scope="UntitledMobile.ActionSheetRow" icon="{{ic.Send01}}" label="Ship a package" description="Start it here, then bring it to the window" divider="{{false}}" on-press="{{mi.sendGo}}"></x-import>
           <div aria-hidden="true" style="height: 16px"></div>
         </sc-if>
         <sc-if value="{{mi.chooseItems}}" hint-placeholder-val="{{true}}">
         <div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary); padding-bottom: 8px">{{mi.chooseLead}}</div>
         <sc-for list="{{mi.chooseRows}}" as="a" hint-placeholder-count="3">
-          <button type="button" class="row-btn" onClick="{{a.go}}" aria-disabled="{{a.off}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border: 0; border-top: 1px solid var(--color-border-secondary); background: none; font: inherit; text-align: left; opacity: {{a.op}}; cursor: pointer">
-            <span aria-hidden="true" style="display: flex; color: var(--color-fg-quaternary)"><sc-if value="{{a.isSched}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Calendar" class="size-5"></x-import></sc-if><sc-if value="{{a.isHold}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.Building07" class="size-5"></x-import></sc-if><sc-if value="{{a.isRep}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.AlertCircle" class="size-5"></x-import></sc-if><sc-if value="{{a.isAsk}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.UserPlus01" class="size-5"></x-import></sc-if></span>
-            <span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">{{a.label}}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{a.sub}}</span></span>
-            <sc-if value="{{a.off}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.BadgeWithDot" type="modern" color="gray" size="sm">Not eligible</x-import></sc-if>
-            <sc-if value="{{a.on}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5"></x-import></span></sc-if>
-          </button>
+          <!-- Same row as Item actions (ActionSheetRow): no chevron; a row that can’t apply is dimmed with a Not eligible badge. -->
+          <div style="border-top: 1px solid var(--color-border-secondary)"><x-import component-from-global-scope="UntitledMobile.ActionSheetRow" icon="{{a.icon}}" label="{{a.label}}" description="{{a.sub}}" badge="{{a.badge}}" disabled="{{a.off}}" divider="{{false}}" on-press="{{a.go}}"></x-import></div>
         </sc-for>
         </sc-if>
       </div>
@@ -3245,7 +3237,7 @@ class Component extends DCLogic {
       if (k === 'report') sub = one ? 'Any of your ' + el.length + ' items' : el.length + ' eligible';
       else if (one) { on = ELIG[k](one); const same = el.filter((x) => x.spot === one.spot); sub = on ? same.length + ' eligible at ' + SPOTS[one.spot].name : ACTS[k][2]; }
       else { const places = el.map((x) => x.spot).filter((v, m, a) => a.indexOf(v) === m); on = el.length > 0; sub = on ? el.length + ' eligible' + (places.length > 1 ? ' at ' + places.length + ' mailrooms' : ' at ' + SPOTS[places[0]].name) : ACTS[k][2]; }
-      return { label: ACTS[k][0], icon: ACTS[k][1], isSched: k === 'sched', isHold: k === 'hold', isRep: k === 'report', isAsk: k === 'ask', sub, on, off: !on, op: on ? 1 : 0.5, rule: ix ? RULE : 'transparent', go: on ? () => startAct(k) : () => {} };
+      return { label: ACTS[k][0], icon: ACTS[k][1], isSched: k === 'sched', isHold: k === 'hold', isRep: k === 'report', isAsk: k === 'ask', sub, on, off: !on, badge: on ? '' : 'Not eligible', op: on ? 1 : 0.5, rule: ix ? RULE : 'transparent', go: on ? () => startAct(k) : () => {} };
     });
     let modeGroups = [];
     if (act) {
