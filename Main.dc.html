@@ -363,6 +363,8 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
           <div style="font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{band.emptyText}}</div>
         </div>
       </sc-if>
+      <!-- Ship a package on Home: the same full-width secondary button as on Deliveries (For you / From you), always last, after every card and the empty state. Only when the mailroom offers shipping labels. -->
+      <sc-if value="{{homeShip.show}}" hint-placeholder-val="{{true}}"><div class="fullw" style="width: 100%; flex-shrink: 0; margin-top: 8px"><x-import component-from-global-scope="UntitledUI.Button" class="w-full" color="secondary" size="lg" icon-leading="{{ic.Send01}}" on-press="{{homeShip.go}}">Ship a package</x-import></div></sc-if>
 
 
     </main>
@@ -4530,6 +4532,7 @@ class Component extends DCLogic {
         // Asks and pickup requests always lead; near a place, only the place and drop-off cards reorder.
         add('ask', askIn.cards || []); add('req', pp.homeReqs || []); add('qb');
         add('place', hereCards); add('ship', hereShip); add('place', restCards); add('ship', restShip); return segs; })(),
+      homeShip: { show: !st.noLabels, go: () => (st.noCards ? this.setState({ sheet: 'shipNoCard' }) : this.setState({ sheet: null, iSeg: 'from', ship: this.shipBlank() })) }, // same action as Deliveries' Ship a package
       qb, urgent, cards, cardsFirst: cards.slice(0, 1), cardsRest: cards.slice(1), hasSpots: cards.length > 0, noSpots: cards.length === 0,
       filters, list, pk, bk, bar, sp, lk, it, bz, ci, lv, nt,
       sh: { pickup: !!ciSpot, checkedin: st.sheet === 'checkedin' && (!!q || !!st.arrived), onway: st.sheet === 'onway' && !!hdg && !q, called: st.sheet === 'called' && !!q && q.state === 'called', activity: st.sheet === 'activity' && view === 'item', notes: st.sheet === 'notes' && view === 'item', done: st.sheet === 'done' && !q && !!st.done, leave: st.sheet === 'leave' && !!q },
