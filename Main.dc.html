@@ -22,6 +22,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
 .row-btn:active,.row-btn[data-pressed]{background:var(--color-bg-primary_hover) !important;transition:none}
 .sum-card:active,.sum-card[data-pressed]{background:rgba(255,255,255,0.2) !important}
 @media (prefers-reduced-motion: reduce){.row-btn{transition:none}}
+.la-btn{background-color:var(--color-neutral-800);transition:background-color 150ms ease-out;-webkit-tap-highlight-color:transparent}.la-btn:active{background-color:var(--color-neutral-700);transition:none}
 .row-btn:focus-visible,.nav-btn:focus-visible,.tab-btn:focus-visible,.bar-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
 .fullw{display:flex;flex-direction:column}.fullw>*{width:100%}.fullw button,.fullw a{width:100% !important}
 .scroll>*{flex-shrink:0}
@@ -1026,25 +1027,30 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         </div>
       </sc-if>
 
-      <!-- Details: no label (the rows label themselves); a hairline separates them from the cards. -->
-      <section style="display: flex; flex-direction: column; margin-top: 8px">
-        <div style="margin: 0 -16px; border-top: 1px solid var(--color-border-secondary)">
-          <sc-for list="{{it.facts}}" as="d" hint-placeholder-count="5">
-            <button type="button" class="row-btn" onClick="{{d.go}}" disabled="{{d.static}}" style="width: 100%; display: flex; align-items: baseline; gap: 12px; min-height: 48px; box-sizing: border-box; padding: 12px 16px; border: 0; border-top: 1px solid {{d.rule}}; background: none; font: inherit; text-align: left; opacity: 1; cursor: {{d.cursor}}">
-              <span style="flex: 0 0 112px; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{d.k}}</span>
-              <span style="flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)"><span>{{d.v}}</span><sc-if value="{{d.badge}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="{{d.badgeColor}}" size="sm">{{d.badgeLabel}}</x-import></sc-if><sc-if value="{{d.askAgain}}" hint-placeholder-val="{{false}}"><span style="flex-basis: 100%; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-brand-secondary)">Ask someone else</span></sc-if></span>
-              <sc-if value="{{d.copy}}" hint-placeholder-val="{{false}}"><span style="align-self: center; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Copy01" class="size-4" aria-hidden="true"></x-import></span></sc-if>
-            </button>
-          </sc-for>
-        </div>
-      </section>
-
+      <!-- Package photo: open row above Item details, no dividers (same as the operator mobile app); 24 pt to what's above and to the "Item details" label text. -->
       <sc-if value="{{it.hasPhoto}}" hint-placeholder-val="{{true}}">
-        <button type="button" class="row-btn" onClick="{{it.openPhoto}}" style="margin: -8px -16px 0; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; border-top: 1px solid var(--color-border-secondary); background: none; font: inherit; text-align: left; cursor: pointer">
+        <button type="button" class="row-btn" onClick="{{it.openPhoto}}" style="flex-shrink: 0; margin: 0 -16px; display: flex; align-items: center; gap: 12px; padding: 8px 16px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer">
           <span role="img" aria-label="Package photo" style="position: relative; flex: 0 0 64px; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--color-border-secondary)"><svg viewBox="0 0 120 120" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><rect width="120" height="120" fill="#E3E2DE"></rect><rect y="78" width="120" height="42" fill="#D3D3CF"></rect><path d="M22 52 L62 40 L100 52 L60 64 Z" fill="#D2B48A"></path><path d="M22 52 L60 64 L60 96 L22 84 Z" fill="#BE9A6A"></path><path d="M60 64 L100 52 L100 84 L60 96 Z" fill="#AD8A5C"></path><path d="M41 46 L80 58" stroke="#E6CFA6" stroke-width="3"></path><path d="M70 66 L92 60 L92 74 L70 80 Z" fill="#FAFAF7"></path></svg><span style="position: absolute; right: 4px; top: 4px; width: 20px; height: 20px; border-radius: 9999px; background: rgba(255,255,255,0.9); color: var(--color-fg-secondary); display: flex; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.Maximize02" class="size-3" aria-hidden="true"></x-import></span></span>
-          <span style="flex: 1 1 auto"><span style="display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text-primary)">Package photo</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary)">{{it.photoSub}}</span></span>
+          <span style="flex: 1 1 auto"><span class="text-md font-medium" style="display: block; color: var(--color-text-primary)">Package photo</span><span class="text-sm" style="display: block; color: var(--color-text-tertiary)">{{it.photoSub}}</span></span>
         </button>
       </sc-if>
+
+      <!-- Details: the operator apps' groups and row style (Item details, then Sender details), student-safe fields only. -->
+      <sc-for list="{{it.groups}}" as="g" hint-placeholder-count="2">
+        <section aria-label="{{g.title}}" style="flex-shrink: 0; display: flex; flex-direction: column; margin-top: 8px">
+          <h2 class="text-sm font-semibold" style="margin: 0 0 8px; color: var(--color-text-tertiary)">{{g.title}}</h2>
+          <div style="margin: 0 -16px; border-top: 1px solid var(--color-border-secondary)">
+            <sc-for list="{{g.rows}}" as="d" hint-placeholder-count="3">
+              <button type="button" class="row-btn" onClick="{{d.go}}" disabled="{{d.static}}" style="width: 100%; display: flex; align-items: baseline; gap: 12px; min-height: 48px; box-sizing: border-box; padding: 12px 16px; border: 0; border-top: 1px solid {{d.rule}}; background: none; font: inherit; text-align: left; opacity: 1; color: inherit; cursor: {{d.cursor}}">
+                <span class="text-sm" style="flex: 0 0 120px; color: var(--color-text-tertiary)">{{d.k}}</span>
+                <span class="text-md font-medium" style="flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--color-text-primary); overflow-wrap: anywhere"><span>{{d.v}}</span><sc-if value="{{d.badge}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="{{d.badgeColor}}" size="sm">{{d.badgeLabel}}</x-import></sc-if><sc-if value="{{d.askAgain}}" hint-placeholder-val="{{false}}"><span class="text-sm font-semibold" style="flex-basis: 100%; color: var(--color-text-brand-secondary)">Ask someone else</span></sc-if></span>
+                <sc-if value="{{d.copy}}" hint-placeholder-val="{{false}}"><span style="align-self: center; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Copy01" class="size-4" aria-hidden="true"></x-import></span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+      </sc-for>
+
 
     </main>
   </sc-if>
@@ -2138,6 +2144,43 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
     </div>
   </sc-if>
 
+  <!-- ============ LOCK SCREEN (Simulate › Lock phone) ============ -->
+  <!-- iOS draws the lock screen (wallpaper, clock, hint); only the Live Activity card is ours. It's native (ActivityKit/SwiftUI), spec'd on the Untitled UI type scale and tokens. One layout for every stage: header + two columns of value and gray label. -->
+  <sc-if value="{{lock.on}}" hint-placeholder-val="{{false}}">
+    <div role="region" aria-label="Lock screen" style="position: absolute; inset: 0; z-index: 80; overflow: hidden; background: var(--color-neutral-900); color: var(--color-white)">
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 4px 26px 0 42px; box-sizing: border-box; pointer-events: none; color: #FFFFFF">
+    <span style="font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums">{{lock.clock}}</span>
+    <span style="display: flex; align-items: center; gap: 6px">
+      <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"></rect><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"></rect><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"></rect><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"></rect></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 10.2 9.2a3.2 3.2 0 0 0-4.4 0z" fill="currentColor"></path><path d="M3.6 7a6.3 6.3 0 0 1 8.8 0l1.4-1.5a8.4 8.4 0 0 0-11.6 0z" fill="currentColor"></path><path d="M.6 4a10.6 10.6 0 0 1 14.8 0L16 3.3 14.9 2.2a12.6 12.6 0 0 0-13.8 0L0 3.3z" fill="currentColor"></path></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-opacity="0.4"></rect><rect x="2" y="2" width="19" height="8" rx="2" fill="currentColor"></rect><rect x="24" y="4" width="1.5" height="4" rx="0.75" fill="currentColor" fill-opacity="0.4"></rect></svg>
+    </span>
+      </div>
+      <!-- Date and clock are iOS device chrome (system sizes), not app type. -->
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 72px; text-align: center">
+        <div style="font-size: 20px; line-height: 30px; font-weight: 600; color: var(--color-neutral-200)">Tuesday, October 20</div>
+        <div style="font-size: 88px; line-height: 96px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{lock.clock}}</div>
+      </div>
+      <sc-if value="{{lock.has}}" hint-placeholder-val="{{true}}">
+        <button type="button" class="la-btn" aria-label="{{lock.aria}}" onClick="{{lock.open}}" style="position: absolute; left: 8px; right: 8px; bottom: 120px; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 0; border-radius: 24px; color: var(--color-white); font: inherit; text-align: left; cursor: pointer">
+          <span style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px">
+            <span style="display: flex; align-items: center; gap: 8px; min-width: 0">
+              <span style="flex: 0 0 auto; width: 24px; height: 24px; border-radius: 6px; background: var(--color-bg-brand-solid); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.Package" class="size-4" aria-hidden="true"></x-import></span>
+              <span style="font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{lock.place}}</span>
+            </span>
+            <!-- Same chip as the locker code chip (label + monospace code), in lock screen colors. -->
+            <span style="flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 10px; background: var(--color-neutral-700); box-shadow: inset 0 0 0 1px var(--color-neutral-600)"><span style="font-size: 12px; line-height: 18px; color: var(--color-neutral-400)">Ticket</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; line-height: 24px; font-weight: 600">{{lock.ticket}}</span></span>
+          </span>
+          <sc-if value="{{lock.queued}}" hint-placeholder-val="{{true}}"><span style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px"><span style="display: flex; flex-direction: column"><span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 24px; line-height: 32px; font-weight: 600">{{lock.pos}}</span><span style="font-size: 16px; line-height: 24px">in line</span></span><span style="font-size: 14px; line-height: 20px; color: var(--color-neutral-400)">{{lock.ahead}}</span></span><sc-if value="{{lock.hasWait}}" hint-placeholder-val="{{true}}"><span style="display: flex; flex-direction: column; text-align: right"><span style="font-size: 24px; line-height: 32px; font-weight: 600">{{lock.wait}}</span><span style="font-size: 14px; line-height: 20px; color: var(--color-neutral-400)">Estimated wait</span></span></sc-if></span></sc-if>
+          <sc-if value="{{lock.called}}" hint-placeholder-val="{{false}}"><span style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px"><span style="display: flex; flex-direction: column"><span style="font-size: 24px; line-height: 32px; font-weight: 600">Window 2</span><span style="font-size: 14px; line-height: 20px; color: var(--color-neutral-400)">It’s your turn</span></span><span style="display: flex; flex-direction: column; text-align: right"><span style="font-size: 24px; line-height: 32px; font-weight: 600">{{lock.items}}</span><span style="font-size: 14px; line-height: 20px; color: var(--color-neutral-400)">Have your student ID ready</span></span></span></sc-if>
+          <sc-if value="{{lock.done}}" hint-placeholder-val="{{false}}"><span style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px"><span style="display: flex; flex-direction: column"><span style="display: flex; align-items: center; gap: 6px; min-height: 32px"><span style="display: flex; color: var(--color-green-400)"><x-import component-from-global-scope="UntitledUI.Icons.CheckCircle" class="size-5" aria-hidden="true"></x-import></span><span style="font-size: 16px; line-height: 24px">Picked up</span></span><span style="font-size: 14px; line-height: 20px; color: var(--color-neutral-400)">{{lock.doneAt}}</span></span><span style="display: flex; flex-direction: column; text-align: right"><span style="font-size: 24px; line-height: 32px; font-weight: 600">{{lock.items}}</span></span></span></sc-if>
+        </button>
+      </sc-if>
+      <button type="button" onClick="{{lock.unlock}}" style="position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); min-height: 44px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; color: var(--color-neutral-300); white-space: nowrap; cursor: pointer">Swipe up to open</button>
+      <div aria-hidden="true" style="position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 100px; background: #FFFFFF; pointer-events: none"></div>
+    </div>
+  </sc-if>
+
   <!-- ============ SIMULATE (prototype only) ============ -->
   <button type="button" class="proto-trigger" aria-expanded="{{proto.open}}" onClick="{{proto.toggle}}" style="position: absolute; left: 16px; bottom: 6px; z-index: 81; padding: 2px 6px; border: 0; background: none; color: #000000; opacity: 0.55; cursor: pointer">Simulate</button>
   <sc-if value="{{proto.open}}" hint-placeholder-val="{{false}}">
@@ -2162,6 +2205,10 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         <sc-if value="{{proto.notInLine}}" hint-placeholder-val="{{true}}">
           <span style="color: #8A8A8A">Check in first to use these</span>
         </sc-if>
+        <span class="proto-h">Lock screen</span>
+        <sc-for list="{{proto.lockBtns}}" as="b" hint-placeholder-count="4">
+          <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
+        </sc-for>
         <span class="proto-h">New mail</span>
         <sc-for list="{{proto.mailNew}}" as="b" hint-placeholder-count="2">
           <button type="button" class="uu-btn" aria-pressed="{{b.on}}" data-tip="{{b.tip}}" disabled="{{b.off}}" onClick="{{b.go}}" style="background: none">{{b.label}}</button>
@@ -2294,7 +2341,7 @@ class Component extends DCLogic {
       case 'c9': {
         const got = base.items.filter((i) => H.includes(i.id));
         const hist = got.map((i) => Object.assign({}, i, { status: 'done', when: 'Today · 12:58 PM', place: 'Window 2', proof: 'Student ID scanned', notes: [] }));
-        return set({ dist: 0.2, permAsked: true, nextTicket: 119, items: base.items.filter((i) => !H.includes(i.id)), history: hist.concat(base.history), done: { names: got.map((i) => i.from), spot: 'Hollis Hall' }, stack: [], sheet: 'done' });
+        return set({ dist: 0.2, permAsked: true, nextTicket: 119, items: base.items.filter((i) => !H.includes(i.id)), history: hist.concat(base.history), done: { names: got.map((i) => i.from), spot: 'Hollis Hall', ticket: 'A118' }, stack: [], sheet: 'done' });
       }
       case 'c10': return set({ stack: [{ v: 'spot', id: 'hollis' }, { v: 'busy', id: 'hollis' }], busyDay: 'thu', busyHour: 6 });
       case 'c11': return set({ booking: { spot: 'hollis', day: 'thu', hour: 6, remind: true, now: false, ids: H } });
@@ -2496,7 +2543,7 @@ class Component extends DCLogic {
     return {
       tab: 'home', stack: [], sheet: null, sentOn: null, reqs: this.reqSeed(data), nextSR: 4823, ship: null, reqIx: 0, shipAddr: 'verified', noLabels: false, noCards: false, noBehalf: false, away: null, dateFor: null, hoursState: 'open', skip: {}, selWarn: false, arrSkip: {}, arrWarn: false, arrStep: 'items', arrWho: {}, others: this.seedOthers(data), asksOut: [], asksIn: data === 'full' ? [{ id: 'ai1', from: 'pf1', spot: 'hollis', ids: ['o1'], status: 'new' }] : [], askCtx: null, askPick: null, askInSel: null, noOrder: true, sumHide: null, sumLeaving: null,
       dist: 1.2, locOff: false, data: data, items: this.seedItems(data, false), combined: false, history: this.seedHistory(),
-      q: null, done: null, booking: null, busyDay: 'thu', busyHour: null, remind: true,
+      q: null, done: null, locked: false, booking: null, busyDay: 'thu', busyHour: null, remind: true,
       filter: 'all', iSeg: 'for', iq: '', iF: { st: [], d0: null, d1: null }, iStep: 'main', iDraft: null, selIds: [], selAct: null, selPlace: null, iMonth: 10, repWhy: null, repText: '', notif: { push: true, sms: true, email: false }, toast: null, protoOpen: false, nextTicket: 118, arrived: null,
       heading: null, pstep: 'choose', pspot: null, pmode: 'pickup', permAsked: false, perm: 'always', notice: null, editBk: false,
       brandColor: null, logo: true, nameLen: 'short', base: 'hollis',
@@ -3696,6 +3743,24 @@ class Component extends DCLogic {
       }
     }
 
+    // Details groups: same groups, labels and row style as the operator apps' Item details (Item first, then Sender).
+    // Student-safe fields only: no size or weight (no box size data), no recipient (that's the student), no delivery or SLA data, no edit.
+    // Sample data: Item type and Sender address. Open question for product: is Item type real data in Delivery CTRL?
+    if (view === 'item') {
+      const fx = it.facts || [];
+      const rowsOf = (L) => L.map((d, ix) => Object.assign({}, d, { rule: rule(ix) }));
+      const stat = (k, v) => ({ k, v, copy: false, static: true, cursor: 'default', badge: false, badgeLabel: '', badgeColor: 'gray', askAgain: false, go: () => {} });
+      if (it.isSent) it.groups = [{ title: 'Item details', rows: rowsOf(fx) }];
+      else {
+        const src = items.find((x) => x.id === top.id) || (st.history || []).find((x) => x.id === top.id);
+        const hh = String(src ? src.trk : '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+        const itemType = ['Box', 'Box', 'Padded mailer', 'Envelope'][hh % 4];
+        const ADDR = { 'Target': 'Minneapolis, MN 55403', 'Chewy': 'Dania Beach, FL 33004', 'Best Buy': 'Richfield, MN 55423', 'Chegg': 'Santa Clara, CA 95054', 'Home Chef': 'Chicago, IL 60607', 'Campus Bookstore': 'Northbridge campus', 'Financial Aid': 'Northbridge campus' };
+        const L = fx.slice(); L.splice(fx.length && fx[0].k === 'Carrier' ? 1 : 0, 0, stat('Item type', itemType));
+        it.groups = [{ title: 'Item details', rows: rowsOf(L) }, { title: 'Sender details', rows: rowsOf([stat('Sender name', it.from), stat('Sender address', ADDR[it.from] || 'Not available')]) }];
+      }
+    }
+
     // ----- busy times -----
     let bz = { days: [], bars: [] };
     if (view === 'busy') {
@@ -4254,7 +4319,7 @@ class Component extends DCLogic {
         const got = items.filter((i) => q.ids.includes(i.id));
         const hist = got.map((i) => Object.assign({}, i, { status: 'done', when: 'Today · 12:58 PM', place: 'Window 2', proof: 'Student ID scanned', notes: [] }));
         const gotO = (st.others || []).filter((o) => (q.others || []).includes(o.id));
-        this.setState(Object.assign({}, close, { items: items.filter((i) => !q.ids.includes(i.id)), others: (st.others || []).filter((o) => !(q.others || []).includes(o.id)), asksIn: (st.asksIn || []).filter((a) => !a.ids.some((id) => (q.others || []).includes(id))), asksOut: (st.asksOut || []).map((a) => Object.assign({}, a, { ids: a.ids.filter((id) => !q.ids.includes(id)) })).filter((a) => a.ids.length), history: hist.concat(st.history), done: { names: got.map((i) => i.from).concat(gotO.map((o) => o.from)), spot: SPOTS[q.spot].short }, q: null, booking: bkg && bkg.spot === q.spot ? null : bkg, stack: [], sheet: 'done' }));
+        this.setState(Object.assign({}, close, { items: items.filter((i) => !q.ids.includes(i.id)), others: (st.others || []).filter((o) => !(q.others || []).includes(o.id)), asksIn: (st.asksIn || []).filter((a) => !a.ids.some((id) => (q.others || []).includes(id))), asksOut: (st.asksOut || []).map((a) => Object.assign({}, a, { ids: a.ids.filter((id) => !q.ids.includes(id)) })).filter((a) => a.ids.length), history: hist.concat(st.history), done: { names: got.map((i) => i.from).concat(gotO.map((o) => o.from)), spot: SPOTS[q.spot].short, ticket: q.ticket }, q: null, booking: bkg && bkg.spot === q.spot ? null : bkg, stack: [], sheet: 'done' }));
       } }
     ];
     mailBtns.push({ label: 'Mailroom adds a note', tip: 'Hollis Hall adds a note to Jordan’s Best Buy box (or the first item). Deliveries shows the new-note dot until the item is opened.', go: () => { const list = this.state.items || []; const x = list.find((y) => y.id === 'p1') || list[0]; if (!x) { this.setState({ protoOpen: false }); return; }
@@ -4296,6 +4361,33 @@ class Component extends DCLogic {
     ].map(([k, l, t]) => [k, 'E' + l, t]);
     const BOOK = [['none', 'No booking', 'Jordan has not booked a time'], ['now', 'Booked window is now', 'Booked today 12–1 PM; arriving now is on time']];
     const bookKey = !bkg ? 'none' : bkg.now ? 'now' : 'later';
+    // ----- lock screen (Simulate › Lock phone): iOS lock screen with the pickup Live Activity -----
+    // One layout for every stage: header (app icon, place, ticket chip) + two columns of value and gray label. Follows the live pickup.
+    const laDone = !q && st.done ? st.done : null;
+    const laStage = q ? (q.state === 'called' ? 'called' : 'queued') : laDone ? 'done' : '';
+    const laN = q ? q.ids.length + (q.others || []).length : laDone ? laDone.names.length : 0;
+    const laWait = q ? (q.pos - 1) * 4 : 0;
+    const lockV = {
+      on: !!st.locked, has: !!laStage,
+      queued: laStage === 'queued', called: laStage === 'called', done: laStage === 'done',
+      clock: laStage === 'called' ? '12:58' : laStage === 'done' ? '12:59' : '12:41',
+      place: q ? SPOTS[q.spot].short : laDone ? laDone.spot : '',
+      ticket: q ? q.ticket : laDone ? (laDone.ticket || 'A118') : '',
+      pos: q ? '#' + q.pos : '', ahead: q ? (q.pos <= 1 ? 'You’re next' : plural(q.pos - 1, 'person').replace('persons', 'people') + ' ahead') : '',
+      hasWait: !!q && q.pos > 1, wait: laWait + ' min',
+      items: plural(laN, 'item'), doneAt: '12:58 PM',
+      aria: laStage === 'queued' ? 'Pickup at ' + (q ? SPOTS[q.spot].short : '') + ', ticket ' + (q ? q.ticket : '') + ', number ' + (q ? q.pos : '') + ' in line' + (q && q.pos > 1 ? ', estimated wait ' + laWait + ' minutes' : '') + '. Open your ticket.'
+        : laStage === 'called' ? "It's your turn: go to Window 2 with " + plural(laN, 'item') + '. Have your student ID ready.'
+        : laStage === 'done' ? 'Picked up ' + plural(laN, 'item') + ' at 12:58 PM.' : '',
+      open: () => this.setState(Object.assign({ locked: false, protoOpen: false, stack: [], notice: null }, laStage === 'queued' ? { sheet: 'checkedin', ticketAgain: true } : laStage === 'called' ? { sheet: 'called' } : { sheet: 'done' })),
+      unlock: () => this.setState({ locked: false, protoOpen: false })
+    };
+    // Lock screen states: each starts clean through its checkpoint (6, 7, 8), then locks the phone.
+    const lockAt = (k) => () => { this.jump(k); setTimeout(() => this.setState({ locked: true, protoOpen: false }), 120); };
+    const lockBtns = [{ label: st.locked ? 'Unlock phone' : 'Lock phone', tip: st.locked ? 'Back to the app, on the screen you left' : 'Locks the phone as things are now. While Jordan is in line, called or just picked up, the pickup Live Activity shows and follows the line. Tap it to open the ticket; tap Swipe up to open to unlock.', on: !!st.locked, go: () => this.setState({ locked: !st.locked, protoOpen: false }) },
+      { label: 'Locked · Checked in', tip: 'Starts clean (checkpoint 6), then locks: Live Activity with ticket A118, #6 in line, 20 min estimated wait', go: lockAt('c7b') },
+      { label: 'Locked · Your turn', tip: 'Starts clean (checkpoint 7), then locks: Live Activity with Window 2 and the item count', go: lockAt('c8') },
+      { label: 'Locked · Picked up', tip: 'Starts clean (checkpoint 8), then locks: Live Activity with Picked up and the item count', go: lockAt('c9') }];
     const proto = {
       who: me.full, // heading of the location section: which student the buttons move (follows Customize › Student name)
       open: st.protoOpen, toggle: () => this.setState({ protoOpen: !st.protoOpen }),
@@ -4337,7 +4429,7 @@ class Component extends DCLogic {
         ]; })(),
       tabCtl: (st.simTab || 'controls') === 'controls', tabCp: st.simTab === 'checkpoints', tabErr: st.simTab === 'errors', tabSchool: st.simTab === 'school',
       // Line controls only while Jordan is in line; new-mail events stay available.
-      inLine: !!q, notInLine: !q, line: mailBtns.slice(0, 3), mailNew: mailBtns.slice(3),
+      inLine: !!q, notInLine: !q, line: mailBtns.slice(0, 3), mailNew: mailBtns.slice(3), lockBtns,
       cps: CHECKPOINTS.map(([k, l, t]) => ({ label: l, tip: t, go: () => this.jump(k) })),
       errs: ERRORS.map(([k, l, t]) => ({ label: l, tip: t, go: () => this.jump(k) })),
       mail: mailBtns,
@@ -4457,7 +4549,7 @@ class Component extends DCLogic {
       toast: { show: !!st.toast, text: st.toast ? st.toast.text : '', variant: st.toast ? st.toast.variant : 'success', bottom: toastBottom,
         icon: st.toast && st.toast.act === 'near' ? ic.MarkerPin01 : undefined,
         action: st.toast && st.toast.act === 'sumHide' ? { label: 'Undo', onPress: () => { const k = st.toast.id; clearTimeout(this._toastT); const h = Object.assign({}, this.state.sumHide || {}); delete h[k]; this.setState({ toast: null, sumHide: h }); } } : st.toast && st.toast.act === 'ppHide' ? { label: 'Undo', onPress: () => { const id = st.toast.id; clearTimeout(this._toastT); this.setState({ toast: null, pickFor: (this.state.pickFor || []).map((x) => (x.id === id ? Object.assign({}, x, { hidden: false }) : x)) }); } } : st.toast && st.toast.act === 'near' ? { label: 'Check in', onPress: () => { clearTimeout(this._toastT); this.setState({ toast: null }); openSpot(baseSid)(); } } : undefined },
-      proto, rq, sf, shipCards, shipSheets
+      proto, lock: lockV, rq, sf, shipCards, shipSheets
     };
   }
 }
